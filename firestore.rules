@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo estas personas pueden ver y modificar las boletas.
+    // Cambia los correos por los tuyos y los de tus ayudantes (en minúsculas).
+    function permitido() {
+      return request.auth != null && request.auth.token.email in [
+        'tucorreo@gmail.com',
+        'ayudante1@gmail.com'
+      ];
+    }
+    match /tickets/{silla} {
+      allow read, write: if permitido();
+    }
+  }
+}

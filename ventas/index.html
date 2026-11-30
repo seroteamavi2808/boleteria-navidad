@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ventas · Hermosa Navidad</title>
+<meta name="theme-color" content="#1c2336">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ventas">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../assets/icon-ventas.png">
+<link rel="icon" href="../assets/icon-ventas.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) 40px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+header .who{font-size:12px;color:var(--mute);text-align:right}
+header .who button{background:none;border:0;color:var(--gold);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:clamp(15px,4vw,22px);white-space:nowrap}.stat span{font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#1c2336;border-color:var(--gold)}
+.lvbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.lvtabs{display:flex;gap:6px;flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:4px}
+.lvtabs button{flex:1;min-height:40px;border-radius:99px;border:0;background:transparent;font-weight:700;font-size:14px;cursor:pointer;color:var(--mute)}
+@media(max-width:520px){.lvs{display:none}}
+.lvtabs button.on{background:var(--gold);color:#1c2336}
+.zoom{display:flex;gap:4px}.zoom button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);font-size:22px;font-weight:700;cursor:pointer;color:var(--gold)}
+.theatre{position:relative;overflow:auto;border-radius:22px;border:1px solid var(--line);max-height:72vh;
+ background:radial-gradient(1.5px 1.5px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 9%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 34%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 33% 62%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 55% 86%,#fff5 50%,transparent 51%),radial-gradient(1.2px 1.2px at 6% 78%,#fff6 50%,transparent 51%),radial-gradient(900px 420px at 50% -8%,#3b4a80 0%,transparent 70%),linear-gradient(#202a45,#161c2e)}
+.map{position:relative;margin:0 auto}
+.map .stage{position:absolute;display:flex;align-items:center;justify-content:center;gap:.6em;border-radius:0 0 50% 50%/0 0 100% 100%;
+ background:linear-gradient(180deg,#f6e3c2,#d9b98a);color:#1c2336;font:700 calc(var(--s)*.55) Cinzel,serif;letter-spacing:.35em;box-shadow:0 0 calc(var(--s)*1.4) #ebd4b255,0 calc(var(--s)*.3) calc(var(--s)*2.2) #ebd4b233}
+.map .stage i{font-style:normal;font-size:.9em;opacity:.7;letter-spacing:0}
+.map .sect{position:absolute;transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--s)*.42) Cinzel,serif;letter-spacing:.18em;color:var(--gold);opacity:.9}
+.map .rl{position:absolute;width:calc(var(--s)*1.1);text-align:center;font:700 calc(var(--s)*.38) Montserrat;color:#ebd4b2aa;line-height:calc(var(--s)*.84)}
+.map .door{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 calc(var(--s)*.32) Montserrat;color:#7fd6a5;white-space:nowrap}
+.map .door.front{flex-direction:row;gap:5px}.map .door .exit.entrada rect{fill:#3f9d6b}
+.map .ing{position:absolute;border:1.5px dashed #ebd4b266;border-radius:calc(var(--s)*.6);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold);font:700 calc(var(--s)*.5) Cinzel,serif;letter-spacing:.15em;background:#ebd4b20d;text-align:center}
+.map .ing small{font:600 calc(var(--s)*.34) Montserrat;color:var(--mute);letter-spacing:.05em}
+.seat{position:absolute;width:calc(var(--s)*.86);height:calc(var(--s)*.84);padding:0;cursor:pointer;border:0;border-radius:42% 42% 24% 24%/48% 48% 22% 22%;
+ font:700 calc(var(--s)*.36) Montserrat;color:var(--c);background:var(--t);box-shadow:inset 0 0 0 1.4px var(--b),inset 0 -3px 0 #0003}
+.seat:hover{background:var(--b);color:#1c2336}
+.seat.sold{background:#3a4160;box-shadow:inset 0 -3px 0 #0004;color:#8f96b8}
+.seat.pend{background:linear-gradient(180deg,#e0a24a,#b87a24);box-shadow:inset 0 -3px 0 #0004;color:#fff}
+.seat.in{background:#3a4160;box-shadow:inset 0 -3px 0 #0004;color:#7fd6a5;font-size:calc(var(--s)*.5)}
+.seat.hold{background:repeating-linear-gradient(45deg,#8a78a3 0 3px,#5e5175 3px 6px);box-shadow:none;color:#fff;cursor:not-allowed}
+.seat.mine{background:#fff;color:#1c2336;box-shadow:0 0 calc(var(--s)*.5) #fff}
+.seat.blk{background:none;box-shadow:inset 0 0 0 1px #555b70;color:transparent;cursor:not-allowed}
+.seat.tiny{color:transparent}
+.map .door.salida{color:#a3a8bd}.map .door .exit.salida rect{fill:#6b7088}
+.zones{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;margin-top:12px;font-size:12px;color:var(--ink)}
+.zones i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+@media(prefers-reduced-motion:no-preference){.seat{transition:transform .12s,background .15s}.seat:hover{transform:translateY(-2px)}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:5px 5px 3px 3px;vertical-align:-2px;margin-right:5px;box-shadow:inset 0 0 0 1.4px #ebd4b28c}
+.prefill{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#173d2b;border:1px solid var(--in);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.prefill[hidden]{display:none}
+.search{margin-bottom:10px}
+.cards{display:grid;gap:8px}
+.card{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;width:100%}
+.card b.seatn{font-size:17px;color:var(--gold);grid-row:span 2}
+.card .nm{font-weight:700}.card .sub{font-size:13px;color:var(--mute);grid-column:2}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;grid-row:span 2}
+.t-sold{background:var(--sold)}.t-pend{background:var(--pend)}.t-in{background:var(--in)}
+.prev{width:100%;border-radius:12px;display:block;aspect-ratio:1143/1600;background:#000;margin:10px 0}
+.cpok{background:#173d2b;border:1px solid var(--in);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.cpbad{background:#3d2e14;border:1px solid var(--pend);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.stack{display:grid;gap:8px;margin-top:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+@media(max-width:420px){.stat span{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Modo demo: los datos quedan solo en este navegador. Configura Firebase para sincronizar.</div>
+<div class="wrap">
+  <header>
+    <div><h1>Una Hermosa Navidad</h1><div class="note">Venta de boletas</div></div>
+    <div class="who"><span id="who"></span><br><button id="logout">Salir</button></div>
+  </header>
+  <div class="stats" id="stats"></div>
+  <div class="tabs"><button class="on" data-t="sillas">Sillas</button><button data-t="lista">Compradores</button></div>
+
+  <section id="t-sillas">
+    <div class="prefill" id="prefill" hidden><span id="prefillTxt"></span><button class="btn" id="prefillX" style="min-height:38px;padding:6px 12px">Terminar</button></div>
+    <div class="lvbar"><div class="lvtabs"><button class="on" data-l="1">Nivel 1<span class="lvs"> · Platea</span></button><button data-l="2">Nivel 2<span class="lvs"> · Balcón</span></button></div>
+      <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zIn" aria-label="Acercar">+</button></div></div>
+    <div class="theatre" id="theatre"><div class="map" id="map"></div></div>
+    <div class="zones" id="zones"></div>
+    <div class="legend">
+      <span><i style="background:#3a4160;box-shadow:none"></i>Vendida</span><span><i style="background:var(--pend);box-shadow:none"></i>Falta pago</span>
+      <span><i style="background:#3a4160;box-shadow:none;color:#7fd6a5;font-size:10px;text-align:center;line-height:13px">✓</i>Ya entró</span><span><i style="background:var(--hold);box-shadow:none"></i>Otro la está vendiendo</span>
+    </div>
+
+    <p class="note" style="text-align:center">Toca una silla libre para venderla. Toca una vendida para ver o reenviar la boleta.</p>
+  </section>
+
+  <section id="t-lista" hidden>
+    <input class="search" id="search" type="search" placeholder="Buscar nombre, celular, código o zona">
+    <div class="chips" style="margin-bottom:10px"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="pend">Falta pago</button><button class="chip" data-f="in">Ya entraron</button></div>
+    <div class="cards" id="cards"></div>
+  </section>
+</div>
+
+<!-- Vender -->
+<div class="sheet" id="sSell" hidden><form class="in" id="fSell" autocomplete="off">
+  <h2 id="sellTitle"></h2><div class="note" id="sellSub"></div>
+  <label for="fName">Nombre del comprador</label><input id="fName" required maxlength="50" enterkeyhint="next">
+  <label for="fPhone">Celular (WhatsApp)</label><input id="fPhone" inputmode="tel" maxlength="20" placeholder="300 123 4567" enterkeyhint="done">
+  <label>Medio de pago</label>
+  <div class="chips" id="fPay"><button type="button" class="chip on">Nequi</button><button type="button" class="chip">Daviplata</button><button type="button" class="chip">Efectivo</button><button type="button" class="chip">Transferencia</button><button type="button" class="chip">Cortesía</button></div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="fPaid" checked style="width:24px;min-height:24px"> Ya pagó</label>
+  <div class="stack"><button class="btn pri big" id="fSave" type="submit">Guardar y enviar por WhatsApp</button><button class="btn" type="button" id="fCancel">Cancelar</button></div>
+</form></div>
+
+<!-- Venta lista -->
+<div class="sheet" id="sDone" hidden><div class="in">
+  <h2 id="doneTitle"></h2>
+  <div id="doneMsg"></div>
+  <img class="prev" id="doneImg" alt="Boleta generada">
+  <div class="stack">
+    <button class="btn pri big" id="dAgain">Copiar boleta y abrir WhatsApp</button>
+    <button class="btn" id="dMore"></button>
+    <a class="btn" id="dDl" download>Descargar imagen</a>
+    <button class="btn" id="dClose">Listo</button>
+  </div>
+</div></div>
+
+<!-- Detalle -->
+<div class="sheet" id="sDet" hidden><div class="in">
+  <h2 id="detTitle"></h2>
+  <dl class="kv" id="detKv"></dl>
+  <img class="prev" id="detImg" alt="Boleta">
+  <div class="stack" id="detActs"></div>
+</div></div>
+
+<div class="login" id="login" hidden><form id="loginForm">
+  <h1>Ventas</h1><p class="note">Entra con el correo que creaste en Firebase.</p>
+  <label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="username" required>
+  <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
+  <p class="note" id="loginErr" style="color:#f0a59e"></p>
+  <button class="btn pri big" id="loginBtn">Entrar</button>
+</form></div>
+
+<script src="../lib/qrcode.js"></script>
+<script type="module">
+import { EVENTO, PRECIOS, mensaje } from "../shared/config.js";
+import { createStore } from "../shared/db.js";
+import { $, esc, money, toast, genCode, openWhatsApp, loginGate, hhmm } from "../shared/common.js";
+import { preloadTicket, drawTicket, canvasToBlobSync, copyImage } from "../shared/ticket.js";
+import { SEATS, SEAT, SECS, LEVEL, levelSeats, rowLabels, isBlocked, sortSeats, seatLabel, exitIcon } from "../shared/sala.js";
+
+qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+const store = await createStore();
+$("#demoBar").hidden = !store.demo;
+preloadTicket();
+
+let me = null, T = {}, cur = null, pay = "Nequi", prefill = null, last = null, filter = "all", detSeat = null, confirmDel = false;
+
+const sold = () => Object.values(T).filter((t) => t.status === "sold");
+function state(id) {
+  const t = T[id];
+  if (t && t.status === "sold") return t.checkedIn ? "in" : t.paid ? "sold" : "pend";
+  if (t && t.status === "hold" && t.holdUntil > Date.now()) return t.holder === me ? "mine" : "hold";
+  return isBlocked(id) ? "blk" : "free";
+}
+const stName = { free: "libre", sold: "vendida", pend: "falta pago", in: "ya entró", hold: "en venta por otra persona", mine: "apartada", blk: "bloqueada" };
+
+let level = 1, S = 0;
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const TINT = Object.fromEntries(Object.entries(SECS).map(([k, v]) => [k, { c: v.color, t: rgba(v.color, .16), b: rgba(v.color, .75) }]));
+const PAD = 2.3;
+function fitS() { const w = $("#theatre").clientWidth || 360; return Math.max(20, Math.min(32, Math.floor(w / (LEVEL[1].w + PAD * 2 + .5)))); }
+function renderMap() {
+  if (!S) S = fitS();
+  const lv = LEVEL[level], top = (level === 1 ? 4.6 : 2.4) * S, rowH = 1.16 * S;
+  const X = (x) => (x + PAD) * S, Y = (y) => top + y * rowH;
+  const W = (lv.w + PAD * 2) * S, H = Y(lv.rows) + (level === 1 ? 2.4 : 1) * S;
+  let h = "";
+  if (level === 1) h += `<div class="stage" style="left:${X(1)}px;width:${(lv.w - 2) * S}px;top:0;height:${1.7 * S}px"><i>✦</i>ESCENARIO<i>✦</i></div>`;
+  lv.sections.forEach(([k, cx]) => { h += `<div class="sect" style="left:${X(cx)}px;top:${top - 1.25 * S}px;color:${SECS[k].color}"><span style="display:inline-block;width:.7em;height:.7em;border-radius:50%;background:${SECS[k].color};margin-right:.5em;vertical-align:-.05em"></span>${esc(SECS[k].name)}</div>`; });
+  (lv.doors || []).forEach((d) => { const front = d.kind === "entrada", z = (front ? 1.15 : .9) * S;
+    h += `<div class="door ${d.kind}${front ? " front" : ""}" style="left:${X(d.x) - z / 2 + (front ? -.2 * S : 0)}px;top:${front ? top - 1.75 * S : Y(31) + .9 * S}px" title="${esc(d.name)}"><svg width="${z}" height="${z}" viewBox="0 0 ${z} ${z}">${exitIcon(0, 0, z, true, d.kind)}</svg><span>${front ? "Entrada" : "Salida"}</span></div>`; });
+  if (lv.ingreso) { const g = lv.ingreso; h += `<div class="ing" style="left:${X(g.x0)}px;top:${Y(g.y0)}px;width:${(g.x1 - g.x0) * S}px;height:${(g.y1 - g.y0) * rowH}px">Ingreso<small>Nivel 2</small></div>`; }
+  rowLabels(level).forEach((r, i) => { h += `<span class="rl" style="left:${X(-2)}px;top:${Y(i)}px">${r}</span><span class="rl" style="left:${X(lv.w + .1)}px;top:${Y(i)}px">${r}</span>`; });
+  for (const o of levelSeats(level)) {
+    const st = state(o.id), cls = `seat ${st}${S < 17 ? " tiny" : ""}`, c = TINT[o.sec];
+    h += `<button class="${cls}" data-id="${o.id}" style="left:${X(o.x).toFixed(1)}px;top:${Y(o.y).toFixed(1)}px;--c:${c.c};--t:${c.t};--b:${c.b}" aria-label="${esc(seatLabel(o))}, ${stName[st]}">${st === "in" ? "✓" : o.num}</button>`;
+  }
+  const m = $("#map"); m.style.width = W + "px"; m.style.height = H + "px"; m.style.setProperty("--s", S + "px"); m.innerHTML = h;
+  $("#zones").innerHTML = lv.sections.map(([k]) => `<span><i style="background:${SECS[k].color}"></i>${esc(SECS[k].name)}</span>`).join("");
+}
+document.querySelectorAll(".lvtabs button").forEach((b) => b.onclick = () => { level = +b.dataset.l; document.querySelectorAll(".lvtabs button").forEach((x) => x.classList.toggle("on", x === b)); renderMap(); $("#theatre").scrollTo({ top: 0, left: ($("#map").offsetWidth - $("#theatre").clientWidth) / 2 }); });
+$("#zIn").onclick = () => { S = Math.min(44, S + 4); renderMap(); };
+$("#zOut").onclick = () => { S = Math.max(10, S - 4); renderMap(); };
+function renderStats() {
+  const s = sold(), total = SEATS.filter((o) => !isBlocked(o.id)).length;
+  const paid = s.filter((t) => t.paid).reduce((a, t) => a + (t.price || 0), 0), pend = s.filter((t) => !t.paid).reduce((a, t) => a + (t.price || 0), 0);
+  $("#stats").innerHTML = [[s.length, "Vendidas"], [Math.max(0, total - s.length), "Libres"], [money(paid), "Recaudado"], [money(pend), "Por cobrar"]]
+    .map(([b, l]) => `<div class="stat"><b>${esc(b)}</b><span>${l}</span></div>`).join("");
+}
+function renderList() {
+  const q = $("#search").value.trim().toLowerCase();
+  let s = sold().sort((a, b) => sortSeats(a.seat, b.seat));
+  if (filter === "pend") s = s.filter((t) => !t.paid);
+  if (filter === "in") s = s.filter((t) => t.checkedIn);
+  if (q) s = s.filter((t) => [t.name, t.phone, t.code, t.secName, "fila " + t.row, "silla " + t.num].join(" ").toLowerCase().includes(q));
+  $("#cards").innerHTML = s.length ? s.map((t) => { const st = state(t.seat); return `<button class="card" data-id="${esc(t.seat)}"><b class="seatn">${esc(t.row)}-${t.num}</b><span class="nm">${esc(t.name)}</span><span class="tag t-${st}">${stName[st]}</span><span class="sub"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${(SECS[t.sec] || {}).color || "#ebd4b2"};margin-right:5px"></i>${esc(t.secName || "")} · ${esc(t.phone || "sin celular")} · ${esc(t.code)}</span></button>`; }).join("")
+    : `<div class="empty">${sold().length ? "Nada coincide con la búsqueda." : "Aún no hay boletas vendidas."}</div>`;
+}
+function renderAll() { renderMap(); renderStats(); renderList(); if (detSeat && !$("#sDet").hidden) fillDet(false); }
+setInterval(renderMap, 30000);
+addEventListener('resize', () => { const f = fitS(); if (Math.abs(f - S) > 3 && S <= 32) { S = f; renderMap(); } });
+
+/* ---- tabs ---- */
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+  $("#t-sillas").hidden = b.dataset.t !== "sillas"; $("#t-lista").hidden = b.dataset.t !== "lista";
+});
+$("#search").addEventListener("input", renderList);
+document.querySelectorAll("[data-f]").forEach((c) => c.onclick = () => { filter = c.dataset.f; document.querySelectorAll("[data-f]").forEach((x) => x.classList.toggle("on", x === c)); renderList(); });
+$("#cards").addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openDet(c.dataset.id); });
+
+/* ---- vender ---- */
+$("#map").addEventListener("click", async (e) => {
+  const b = e.target.closest(".seat"); if (!b) return;
+  const id = b.dataset.id, st = state(id);
+  if (st === "blk") return toast("Silla bloqueada");
+  if (st === "hold") return toast("Otra persona está vendiendo esta silla");
+  if (["sold", "pend", "in"].includes(st)) return openDet(id);
+  b.disabled = true;
+  try { if (!(await store.hold(id))) { toast("Esa silla se acaba de ocupar"); return; } }
+  catch (err) { toast("Sin conexión: no se pudo apartar la silla"); return; }
+  finally { b.disabled = false; }
+  openSell(id);
+});
+document.querySelectorAll("#fPay .chip").forEach((c) => c.onclick = () => {
+  pay = c.textContent; document.querySelectorAll("#fPay .chip").forEach((x) => x.classList.toggle("on", x === c));
+  if (pay === "Cortesía") $("#fPaid").checked = true;
+});
+function openSell(id) {
+  cur = id; const o = SEAT[id];
+  $("#sellTitle").textContent = `Fila ${o.row} · Silla ${o.num}`;
+  $("#sellSub").innerHTML = `<span style="color:${o.color};font-weight:700">● ${esc(o.secName)}</span> · Nivel ${o.level} · ${money(o.price)}`;
+  $("#fName").value = prefill?.name || ""; $("#fPhone").value = prefill?.phone || "";
+  pay = prefill?.pay || "Nequi"; document.querySelectorAll("#fPay .chip").forEach((x) => x.classList.toggle("on", x.textContent === pay));
+  $("#fPaid").checked = prefill ? prefill.paid : true;
+  updSaveLabel(); $("#sSell").hidden = false;
+  if (!prefill) setTimeout(() => $("#fName").focus(), 60);
+}
+const updSaveLabel = () => { $("#fSave").textContent = $("#fPhone").value.trim() ? "Guardar y enviar por WhatsApp" : "Guardar y copiar boleta"; };
+$("#fPhone").addEventListener("input", updSaveLabel);
+$("#fCancel").onclick = async () => { const id = cur; cur = null; $("#sSell").hidden = true; if (id && T[id]?.status === "hold") { try { await store.release(id); } catch (e) {} } };
+
+// Todo ocurre dentro del mismo toque: guardar, copiar la imagen y abrir WhatsApp.
+$("#fSell").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("#fName").value.trim(); if (!name || !cur) return;
+  const o = SEAT[cur];
+  const t = { seat: cur, sec: o.sec, secName: o.secName, color: o.color, level: o.level, cat: o.cat, row: o.row, num: o.num, name, phone: $("#fPhone").value.trim(), pay, paid: $("#fPaid").checked,
+    price: pay === "Cortesía" ? 0 : o.price, code: genCode(new Set(Object.values(T).map((x) => x.code).filter(Boolean))),
+    createdAt: Date.now(), checkedIn: false, checkedAt: null };
+  let blob = null;
+  try { blob = canvasToBlobSync(drawTicket(t)); } catch (err) {}
+  const copied = blob ? copyImage(blob).then(() => true, () => false) : Promise.resolve(false);
+  store.sell(cur, t).catch(() => toast("¡Ojo! No se pudo guardar la venta. Revisa la conexión.", 6000));
+  T[cur] = { ...t, status: "sold" }; cur = null;
+  prefill = { name: t.name, phone: t.phone, pay: t.pay, paid: t.paid };
+  $("#sSell").hidden = true; renderAll(); showDone(t, blob, copied);
+  if (t.phone) {
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) copied.then(() => openWhatsApp(t.phone, mensaje(t.name)));
+    else openWhatsApp(t.phone, mensaje(t.name));
+  }
+});
+
+function showDone(t, blob, copied) {
+  last = { t, blob };
+  $("#doneTitle").textContent = `¡Vendida! ${t.secName} · Fila ${t.row} · Silla ${t.num}`;
+  $("#doneMsg").innerHTML = `<div class="note">Copiando la boleta…</div>`;
+  copied.then((ok) => {
+    $("#doneMsg").innerHTML = ok
+      ? `<div class="cpok"><b>Boleta copiada.</b> ${t.phone ? "En el chat de WhatsApp: mantén presionado, toca <b>Pegar</b> y envía." : "Pégala en el chat que quieras."}</div>`
+      : `<div class="cpbad">No se pudo copiar la imagen automáticamente. Toca <b>Copiar boleta y abrir WhatsApp</b>.</div>`;
+  });
+  if (blob) { const u = URL.createObjectURL(blob); $("#doneImg").src = u; $("#dDl").href = u; $("#dDl").download = `Boleta_${t.seat}.png`; }
+  $("#dMore").textContent = `Vender otra silla a ${t.name.split(" ")[0]}`;
+  $("#sDone").hidden = false;
+}
+function sendAgain(t, blob) {
+  blob = blob || canvasToBlobSync(drawTicket(t));
+  const copied = copyImage(blob).then(() => { toast("Boleta copiada: pégala en el chat"); return true; }, () => { toast("No se pudo copiar la imagen; usa Descargar"); return false; });
+  if (!t.phone) return;
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) copied.then(() => openWhatsApp(t.phone, mensaje(t.name)));
+  else openWhatsApp(t.phone, mensaje(t.name));
+}
+$("#dAgain").onclick = () => last && sendAgain(last.t, last.blob);
+$("#dMore").onclick = () => { $("#sDone").hidden = true; $("#prefill").hidden = false; $("#prefillTxt").textContent = `Vendiendo a ${prefill.name}: toca otra silla libre.`; };
+$("#dClose").onclick = () => { $("#sDone").hidden = true; prefill = null; $("#prefill").hidden = true; };
+$("#prefillX").onclick = () => { prefill = null; $("#prefill").hidden = true; };
+
+/* ---- detalle ---- */
+function openDet(id) { detSeat = id; confirmDel = false; fillDet(true); $("#sDet").hidden = false; }
+function fillDet(withImg) {
+  const t = T[detSeat]; if (!t || t.status !== "sold") { $("#sDet").hidden = true; return; }
+  const st = state(detSeat);
+  $("#detTitle").textContent = `Fila ${t.row} · Silla ${t.num}`;
+  $("#detKv").innerHTML = [["Zona", `${t.secName} · Nivel ${t.level}`], ["Nombre", t.name], ["Celular", t.phone || "—"], ["Pago", `${t.pay} · ${t.paid ? "pagado" : "pendiente"}`], ["Valor", money(t.price)], ["Código", t.code],
+    ["Estado", stName[st] + (t.checkedAt ? " a las " + hhmm(t.checkedAt) : "")]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  $("#detActs").innerHTML = `<button class="btn pri big" data-a="send">${t.phone ? "Copiar boleta y abrir WhatsApp" : "Copiar boleta"}</button>
+    <button class="btn" data-a="paid">${t.paid ? "Marcar pago pendiente" : "Marcar como pagado"}</button>
+    <button class="btn warn" data-a="del">${confirmDel ? "¿Seguro? Toca otra vez para liberar" : "Liberar silla (anular venta)"}</button>
+    <button class="btn" data-a="close">Cerrar</button>`;
+  if (withImg) { try { $("#detImg").src = drawTicket(t).toDataURL("image/jpeg", .8); } catch (e) {} }
+}
+$("#detActs").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return; const t = T[detSeat];
+  if (b.dataset.a === "send") sendAgain(t);
+  if (b.dataset.a === "paid") { try { await store.update(detSeat, { paid: !t.paid }); } catch (err) { toast("No se pudo guardar"); } }
+  if (b.dataset.a === "del") { if (!confirmDel) { confirmDel = true; fillDet(false); return; } try { await store.remove(detSeat); $("#sDet").hidden = true; toast("Silla liberada"); } catch (err) { toast("No se pudo liberar"); } }
+  if (b.dataset.a === "close") $("#sDet").hidden = true;
+});
+document.querySelectorAll(".sheet").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s && s.id !== "sSell") s.hidden = true; }));
+
+/* ---- arranque ---- */
+$("#logout").onclick = () => store.logout();
+if (store.demo) $("#logout").hidden = true;
+renderAll();
+requestAnimationFrame(() => { const th = $("#theatre"); th.scrollLeft = (th.scrollWidth - th.clientWidth) / 2; });
+loginGate(store, (u) => {
+  me = u.uid;
+  store.onTickets((m) => { T = m; renderAll(); }, () => toast("No se pudieron cargar las ventas. Revisa la conexión.", 6000));
+});
+</script>
+</body>
+</html>

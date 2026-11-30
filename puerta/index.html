@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puerta · Hermosa Navidad</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puerta">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../assets/icon-puerta.png">
+<link rel="icon" href="../assets/icon-puerta.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+html,body{background:#000;height:100%;overflow:hidden}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#000c,#0000)}
+.top h1{font-size:20px}
+.count{font-size:14px;font-weight:700;background:#0008;border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap}
+.icon{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:#0008;color:var(--gold);font-weight:700;cursor:pointer;padding:0 12px}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.frame{position:fixed;left:50%;top:50%;width:min(68vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24px;box-shadow:0 0 0 200vmax #0007;pointer-events:none}
+.frame::before,.frame::after{content:"";position:absolute;inset:0;border-radius:24px;border:3px solid var(--gold);clip-path:polygon(0 0,30% 0,30% 4%,4% 4%,4% 30%,0 30%,0 70%,4% 70%,4% 96%,30% 96%,30% 100%,70% 100%,70% 96%,96% 96%,96% 70%,100% 70%,100% 30%,96% 30%,96% 4%,70% 4%,70% 0,100% 0,100% 100%,0 100%)}
+.hint{position:fixed;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000;z-index:4;padding:0 20px}
+.start{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;background:radial-gradient(700px 400px at 50% 0,#34406a,transparent 70%),var(--bg);text-align:center}
+.start[hidden]{display:none}
+.start .btn{max-width:340px}
+.res .in{padding-top:0}
+.banner{margin:0 -18px 14px;padding:16px 18px;border-radius:22px 22px 0 0;font-weight:800;font-size:20px;letter-spacing:.02em;color:#fff}
+.b-ok{background:var(--in)}.b-warn{background:var(--pend)}.b-bad{background:var(--bad)}
+.name{font-size:22px;font-weight:700;margin:0}
+.secline{font:700 18px Cinzel,serif;color:var(--gold);margin-top:8px;letter-spacing:.04em}
+.zdot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 2px #fff3}
+.seatbig{font:800 clamp(34px,10vw,48px)/1.05 Montserrat,sans-serif;color:var(--gold);margin:4px 0 2px}
+.meta{font-size:14px;color:var(--mute);margin-bottom:12px}
+.acts{display:grid;gap:8px;margin-top:14px}
+.small{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;cursor:pointer;min-height:40px}
+.list{display:grid;gap:8px;margin-top:10px}
+.list button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;min-height:48px}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden style="position:fixed;top:0;left:0;right:0;z-index:7">Modo demo: datos solo en este navegador.</div>
+<video id="video" playsinline muted autoplay></video>
+<div class="frame"></div>
+<div class="top"><h1>Puerta</h1><span class="count" id="count">0 / 0</span><button class="icon" id="manualBtn" aria-label="Buscar a mano">Buscar</button></div>
+<div class="hint" id="hint">Apunta al QR de la boleta</div>
+
+<div class="start" id="start">
+  <h1>Una Hermosa Navidad</h1>
+  <p class="note" style="max-width:320px">Control de ingreso. Toca el botón y permite el uso de la cámara.</p>
+  <button class="btn pri big" id="startBtn">Iniciar cámara</button>
+  <p class="note" id="camErr" style="color:#f0a59e;max-width:340px"></p>
+  <p class="note" id="who"></p>
+</div>
+
+<!-- Resultado -->
+<div class="sheet res" id="sRes" hidden><div class="in" id="resBody"></div></div>
+
+<!-- Buscar a mano -->
+<div class="sheet" id="sMan" hidden><div class="in">
+  <h2>Buscar boleta</h2>
+  <label for="q">Código o nombre</label>
+  <input id="q" autocomplete="off" enterkeyhint="search">
+  <div class="list" id="manList"></div>
+  <div class="acts"><button class="btn" id="manClose">Volver a escanear</button></div>
+</div></div>
+
+<div class="login" id="login" hidden><form id="loginForm">
+  <h1>Puerta</h1><p class="note">Entra con el correo que creaste en Firebase.</p>
+  <label for="lEmail">Correo</label><input id="lEmail" type="email" autocomplete="username" required>
+  <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password" required>
+  <p class="note" id="loginErr" style="color:#f0a59e"></p>
+  <button class="btn pri big" id="loginBtn">Entrar</button>
+</form></div>
+
+<script src="../lib/jsqr.js"></script>
+<script type="module">
+import { createStore } from "../shared/db.js";
+import { $, esc, money, toast, hhmm, loginGate } from "../shared/common.js";
+import { codeFromQR } from "../shared/ticket.js";
+import { miniMap, sortSeats, doorName, SECS } from "../shared/sala.js";
+
+const store = await createStore();
+$("#demoBar").hidden = !store.demo;
+let T = {}, me = "", scanning = false, stream = null, lastCode = "", lastAt = 0, curSeat = null, actx = null;
+const video = $("#video"), cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+
+const sold = () => Object.values(T).filter((t) => t.status === "sold");
+const byCode = (c) => sold().find((t) => t.code === c);
+const takenMap = () => Object.fromEntries(sold().map((t) => [t.seat, 1]));
+function renderCount() { const s = sold(); $("#count").textContent = `Entraron ${s.filter((t) => t.checkedIn).length} / ${s.length}`; }
+
+/* ---- cámara ---- */
+async function startCam() {
+  $("#camErr").textContent = "";
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    video.srcObject = stream; await video.play();
+    $("#start").hidden = true; scanning = true; loop();
+  } catch (e) {
+    $("#camErr").textContent = location.protocol !== "https:" && location.hostname !== "localhost"
+      ? "La cámara solo funciona si la página se abre con https (GitHub Pages lo trae)."
+      : "No se pudo abrir la cámara. Revisa en Ajustes > Safari > Cámara que esté permitida.";
+  }
+}
+function loop() {
+  if (!scanning) return;
+  if (video.readyState >= 2 && video.videoWidth) {
+    const vw = video.videoWidth, vh = video.videoHeight, side = Math.min(vw, vh) * 0.85, S = 520;
+    cv.width = S; cv.height = S;
+    cx.drawImage(video, (vw - side) / 2, (vh - side) / 2, side, side, 0, 0, S, S);
+    const r = jsQR(cx.getImageData(0, 0, S, S).data, S, S, { inversionAttempts: "dontInvert" });
+    if (r && r.data) { onCode(r.data); return; }
+  }
+  setTimeout(() => requestAnimationFrame(loop), 70);
+}
+function resume() { $("#sRes").hidden = true; curSeat = null; if (stream) { scanning = true; loop(); } }
+function beep(ok) {
+  try { navigator.vibrate && navigator.vibrate(ok ? 80 : [80, 60, 80]); } catch (e) {}
+  if (!actx) return;
+  try { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = ok ? 880 : 300; g.gain.value = .12; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (ok ? .12 : .3)); } catch (e) {}
+}
+function onCode(raw) {
+  const code = codeFromQR(raw), now = Date.now();
+  if (code === lastCode && now - lastAt < 2500) { setTimeout(() => requestAnimationFrame(loop), 300); return; }
+  lastCode = code; lastAt = now; scanning = false;
+  const t = byCode(code);
+  beep(!!t && t.paid && !t.checkedIn);
+  showResult(t ? t.seat : null, code);
+}
+
+/* ---- pantalla de resultado ---- */
+function showResult(seat, raw, justDone) {
+  curSeat = seat; const t = seat ? T[seat] : null; let h;
+  if (!t || t.status !== "sold") {
+    h = `<div class="banner b-bad">BOLETA NO VÁLIDA</div><p class="name">No está registrada</p><p class="meta">${esc(raw || "")}</p>
+      <div class="acts"><button class="btn pri big" data-a="next">Escanear siguiente</button></div>`;
+  } else {
+    let banner, cls, acts;
+    if (t.checkedIn && justDone) { cls = "b-ok"; banner = "INGRESO REGISTRADO ✓"; acts = `<button class="btn pri big" data-a="next">Escanear siguiente</button><button class="small" data-a="undo">Deshacer ingreso</button>`; }
+    else if (t.checkedIn) { cls = "b-bad"; banner = `YA INGRESÓ · ${hhmm(t.checkedAt)}`; acts = `<button class="btn pri big" data-a="next">Escanear siguiente</button><button class="small" data-a="undo">Deshacer ingreso (si fue un error)</button>`; }
+    else if (!t.paid) { cls = "b-warn"; banner = `FALTA PAGO · COBRAR ${money(t.price)}`; acts = `<button class="btn ok big" data-a="payin">Cobrado · Registrar ingreso</button><button class="btn" data-a="next">Cancelar</button>`; }
+    else { cls = "b-ok"; banner = "BOLETA VÁLIDA · PAGADA"; acts = `<button class="btn ok big" data-a="in">Registrar ingreso</button><button class="btn" data-a="next">Cancelar</button>`; }
+    h = `<div class="banner ${cls}">${esc(banner)}</div>
+      <p class="name">${esc(t.name)}</p>
+      <div class="secline" style="color:${(SECS[t.sec] || {}).color || "#ebd4b2"}"><span class="zdot" style="background:${(SECS[t.sec] || {}).color || "#ebd4b2"}"></span>${esc(t.secName || "")} · Nivel ${t.level || 1}</div>
+      <div class="seatbig">Fila ${esc(t.row)} · Silla ${t.num}</div>
+      <p class="meta">Código ${esc(t.code)} · ${esc(t.pay)}</p>
+      ${miniMap(t.seat, takenMap())}
+      <p class="meta" style="margin:8px 0 0">Mejor acceso: <b style="color:#7fd6a5">${esc(doorName(t.seat))}</b></p>
+      <div class="acts">${acts}</div>`;
+  }
+  $("#resBody").innerHTML = h; $("#sRes").hidden = false;
+}
+$("#resBody").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a, id = curSeat;
+  if (a === "next") return resume();
+  b.disabled = true;
+  try {
+    if (a === "in") { await store.update(id, { checkedIn: true, checkedAt: Date.now(), checkedBy: me }); }
+    if (a === "payin") { await store.update(id, { checkedIn: true, checkedAt: Date.now(), checkedBy: me, paid: true }); }
+    if (a === "undo") { await store.update(id, { checkedIn: false, checkedAt: null }); lastCode = ""; }
+    T[id] = { ...T[id], ...(a === "undo" ? { checkedIn: false, checkedAt: null } : { checkedIn: true, checkedAt: Date.now(), ...(a === "payin" ? { paid: true } : {}) }) };
+    if (a !== "undo") beep(true);
+    showResult(id, "", a !== "undo"); renderCount();
+  } catch (err) { b.disabled = false; toast("No se pudo guardar. Revisa la conexión."); }
+});
+
+/* ---- búsqueda manual ---- */
+$("#manualBtn").onclick = () => { scanning = false; $("#sMan").hidden = false; $("#q").value = ""; $("#manList").innerHTML = ""; setTimeout(() => $("#q").focus(), 60); };
+$("#manClose").onclick = () => { $("#sMan").hidden = true; resume(); };
+$("#q").addEventListener("input", () => {
+  const q = $("#q").value.trim(); if (!q) { $("#manList").innerHTML = ""; return; }
+  const U = q.toUpperCase().replace(/\s+/g, ""), m = U.match(/^([A-Z])-?(\d{1,2})$/), n = q.toLowerCase();
+  const res = sold().filter((t) => t.code === U || t.name.toLowerCase().includes(n) || `${t.secName} fila ${t.row} silla ${t.num}`.toLowerCase().includes(n)).sort((a, b) => sortSeats(a.seat, b.seat)).slice(0, 20);
+  $("#manList").innerHTML = res.length ? res.map((t) => `<button data-s="${esc(t.seat)}"><b>${esc(t.secName || "")} ${esc(t.row)}-${t.num}</b> · ${esc(t.name)}${t.checkedIn ? " · ya entró" : t.paid ? "" : " · falta pago"}</button>`).join("") : `<p class="note">Sin resultados.</p>`;
+});
+$("#manList").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (!b) return; $("#sMan").hidden = true; showResult(b.dataset.s, ""); });
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { scanning = false; }
+  else if (stream && $("#sRes").hidden && $("#sMan").hidden) {
+    const live = stream.getVideoTracks().some((tr) => tr.readyState === "live");
+    if (live) { scanning = true; loop(); } else { stream = null; $("#start").hidden = false; }
+  }
+});
+
+/* ---- arranque ---- */
+$("#startBtn").onclick = startCam;
+loginGate(store, (u) => {
+  me = u.email; $("#who").textContent = store.demo ? "" : "Sesión: " + u.email;
+  store.onTickets((m) => { T = m; renderCount(); if (curSeat && !$("#sRes").hidden) {} }, () => toast("No se pudieron cargar las boletas. Revisa la conexión.", 6000));
+});
+</script>
+</body>
+</html>
