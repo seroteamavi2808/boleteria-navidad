@@ -85,6 +85,23 @@ body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%)
 @media(max-width:940px){.mbar.show{display:flex}.panel{position:static}}
 .ok h2{margin-bottom:8px}.ok .codes{display:grid;gap:6px;margin:10px 0}
 .ok .codes div{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:#2a060980;font-size:14px}
+.okhead{display:flex;justify-content:center;margin:2px 0 10px}
+.stepdots{display:flex;gap:6px}.stepdots i{width:28px;height:5px;border-radius:9px;background:#ecc48240}.stepdots i.on{background:var(--gold)}
+.zd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.tks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:0;border-radius:14px;margin:10px 0 4px;scrollbar-width:none}
+.tks::-webkit-scrollbar{display:none}
+.tks figure{flex:0 0 100%;scroll-snap-align:center;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tks img{width:auto;max-width:100%;height:min(52vh,525px);aspect-ratio:1060/1638;border-radius:12px;background:#1a0305;box-shadow:0 12px 30px #0007}
+.tks figcaption{font-size:13px;color:var(--mute)}
+.tknav{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;color:var(--mute)}
+.tknav .btn{width:42px;padding:0;font-size:22px}
+.okacts{display:grid;gap:8px;margin-top:12px}
+.thanks{text-align:center;padding:6px 4px}
+.thanks .star{font-size:46px;color:var(--gold);line-height:1;text-shadow:0 0 22px #ecc482aa}
+.thanks h2{font-size:clamp(26px,6vw,32px);margin:8px 0 2px}
+.thanks .verse2{font:italic 600 21px "Cormorant Garamond",serif;color:var(--ink);margin:0 0 12px}
+.thanks .remind{margin:14px 0;padding:12px;border-radius:14px;background:#2a0609a0;border:1px solid #ecc48240;font-size:15px}
+.thanks .btn{width:100%}
 .err{color:#f6a39a;font-size:13px;min-height:18px;margin-top:6px}
 footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
 </style>
@@ -123,8 +140,8 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
         <div class="pay" id="pay"><button type="button" data-p="Transferencia">Transferencia</button><button type="button" data-p="Nequi">Nequi</button><button type="button" data-p="Efectivo">Efectivo</button></div>
         <div class="payinfo" id="payInfo" hidden></div>
         <div class="err" id="err"></div>
-        <button class="btn pri big go" id="goBtn" type="submit">Pagar y descargar mis boletas</button>
-        <p class="fine">Tus boletas son digitales: se descargan en un PDF con un QR por silla. Preséntalo en la entrada.</p>
+        <button class="btn pri big go" id="goBtn" type="submit">Reservar mis boletas</button>
+        <p class="fine">Tus boletas son digitales: al reservar podrás verlas, descargarlas en PDF o enviarlas a tu WhatsApp. Presenta el QR en la entrada.</p>
         <p class="fine"><a class="wa" id="waHelp" target="_blank" rel="noopener"></a></p>
       </form>
     </aside>
@@ -221,7 +238,7 @@ $("#mbarBtn").onclick = () => $("#panel").scrollIntoView({ behavior: "smooth" })
 document.querySelectorAll("#pay button").forEach((b) => b.onclick = () => { pay = b.dataset.p; document.querySelectorAll("#pay button").forEach((x) => x.classList.toggle("on", x === b)); renderPay(); $("#err").textContent = ""; });
 function renderPay() {
   const box = $("#payInfo"), t = money(total());
-  $("#goBtn").textContent = pay === "Efectivo" ? "Reservar y descargar mis boletas" : "Pagar y descargar mis boletas";
+  $("#goBtn").textContent = "Reservar mis boletas";
   if (!pay) { box.hidden = true; return; }
   box.hidden = false;
   if (pay === "Transferencia") box.innerHTML = `<div>Transfiere <b>${t}</b> a esta cuenta:</div>
@@ -253,7 +270,6 @@ $("#form").addEventListener("submit", async (e) => {
     await store.buy(list);
     const pdf = await makePdf(list);
     sel = []; renderMap(); renderSel(); showOk(list, pdf);
-    download(pdf, list);
   } catch (x) {
     if (x && x.taken) { sel = sel.filter((id) => !x.taken.includes(id)); renderMap(); renderSel(); err.textContent = `Lo sentimos: ${x.taken.map((id) => seatLabel(SEAT[id])).join(", ")} se acaba de ocupar. Escoge otra silla.`; }
     else err.textContent = "No se pudo completar la reserva. Revisa tu conexión e intenta de nuevo.";
@@ -283,23 +299,62 @@ async function shareWa(pdf, list) {
   window.open(`https://wa.me/${num}?text=${encodeURIComponent(text + " (adjunta aquí el PDF que se acaba de descargar)")}`, "_blank");
   toast("Se descargó el PDF y se abrió tu chat: adjúntalo ahí.", 6000);
 }
+// Después de reservar: 1) confirmación → 2) ver boletas (descargar / WhatsApp) → 3) agradecimiento.
 function showOk(list, pdf) {
-  const t = list.reduce((a, x) => a + x.price, 0), p = list[0].pay;
-  const msg = `Hola, soy ${list[0].name}. Reservé ${list.length} boleta${list.length > 1 ? "s" : ""} para Una Hermosa Navidad (${list.map((x) => x.code).join(", ")}). ` + (p === "Efectivo" ? "Pagaré en efectivo en la entrada." : `Adjunto el comprobante de pago por ${money(t)} (${p}).`);
-  $("#okBody").innerHTML = `<h2>¡Listo, ${esc(list[0].name.split(" ")[0])}!</h2>
-    <p>Tus boletas se descargaron en un PDF. Envíalas a tu WhatsApp para tenerlas siempre a la mano y presentar el QR en la entrada.</p>
-    <div class="codes">${list.map((x) => `<div><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x.color};margin-right:6px"></i>${esc(x.secName)} · Fila ${esc(x.row)} · Silla ${x.num}</span><b>${esc(x.code)}</b></div>`).join("")}</div>
-    <p class="note">${p === "Efectivo" ? `Recuerda pagar ${money(t)} en efectivo en la entrada.` : `Total a pagar: <b>${money(t)}</b> por ${esc(p)}. Envía el comprobante por WhatsApp para confirmar tu pago.`}</p>
-    <div style="display:grid;gap:8px;margin-top:12px">
-      <button class="btn pri big" id="okWa"><img src="../assets/wa.png" alt="" width="26" height="26" style="border-radius:50%">Enviar mis boletas a mi WhatsApp</button>
-      <button class="btn" id="okDl">Descargar el PDF otra vez</button>
-      ${p === "Efectivo" ? "" : `<a class="btn" href="https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante de pago a la boletería</a>`}
-      <button class="btn" id="okNew">Reservar más boletas</button>
+  const t = list.reduce((a, x) => a + x.price, 0), p = list[0].pay, first = esc(list[0].name.split(" ")[0]);
+  const n = list.length, plural = n > 1 ? "s" : "";
+  const box = $("#okBody"), sheet = $("#sOk");
+  const step1 = () => {
+    box.innerHTML = `<div class="okhead"><span class="stepdots"><i class="on"></i><i></i><i></i></span></div>
+      <h2>¡Reserva confirmada, ${first}!</h2>
+      <p>Apartamos ${n} silla${plural} a tu nombre:</p>
+      <div class="codes">${list.map((x) => `<div><span><i class="zd" style="background:${x.color}"></i>${esc(x.secName)} · Fila ${esc(x.row)} · Silla ${x.num}</span><b>${money(x.price)}</b></div>`).join("")}</div>
+      <div class="total" style="margin:6px 0 4px"><span>Total</span><b>${money(t)}</b></div>
+      <p class="note">Medio de pago: ${esc(p)}.</p>
+      <button class="btn pri big" id="okNext">Continuar</button>`;
+    $("#okNext").onclick = step2;
+  };
+  const step2 = () => {
+    box.innerHTML = `<div class="okhead"><span class="stepdots"><i class="on"></i><i class="on"></i><i></i></span></div>
+      <h2>Tus boleta${plural}</h2>
+      <p class="note">${n > 1 ? `Desliza para ver las ${n}. ` : ""}Guárdalas: el QR de cada una se presenta en la entrada.</p>
+      <div class="tks" id="tks">${list.map((x, k) => `<figure><img alt="Boleta ${esc(x.secName)} fila ${esc(x.row)} silla ${x.num}" data-k="${k}"><figcaption>${esc(x.secName)} · Fila ${esc(x.row)} · Silla ${x.num}</figcaption></figure>`).join("")}</div>
+      ${n > 1 ? `<div class="tknav"><button class="btn sm" id="tkPrev" aria-label="Anterior">‹</button><span id="tkPos">1 de ${n}</span><button class="btn sm" id="tkNext" aria-label="Siguiente">›</button></div>` : ""}
+      <div class="okacts">
+        <button class="btn pri big" id="okWa"><img src="../assets/wa.png" alt="" width="26" height="26" style="border-radius:50%">Enviar a mi WhatsApp</button>
+        <button class="btn big" id="okDl">Descargar PDF</button>
+        <button class="btn" id="okFin">Finalizar</button>
+      </div>`;
+    // pinta las boletas sin bloquear la pantalla
+    list.forEach((x, k) => setTimeout(() => { const im = box.querySelector(`img[data-k="${k}"]`); if (im) im.src = drawTicket(x).toDataURL("image/jpeg", .85); }, 30 * k));
+    const tks = $("#tks");
+    if (n > 1) {
+      const go = (d) => { const w = tks.clientWidth; tks.scrollTo({ left: Math.round(tks.scrollLeft / w + d) * w, behavior: "smooth" }); };
+      $("#tkPrev").onclick = () => go(-1); $("#tkNext").onclick = () => go(1);
+      tks.addEventListener("scroll", () => { $("#tkPos").textContent = `${Math.round(tks.scrollLeft / tks.clientWidth) + 1} de ${n}`; }, { passive: true });
+    }
+    $("#okWa").onclick = () => shareWa(pdf, list);
+    $("#okDl").onclick = () => { download(pdf, list); toast("Descargando tu PDF…"); };
+    $("#okFin").onclick = step3;
+  };
+  const step3 = () => {
+    const msg = `Hola, soy ${list[0].name}. Reservé ${n} boleta${plural} para Una Hermosa Navidad (${list.map((x) => x.code).join(", ")}). ` + (p === "Efectivo" ? "Pagaré en efectivo en la entrada." : `Adjunto el comprobante de pago por ${money(t)} (${p}).`);
+    box.innerHTML = `<div class="thanks">
+      <div class="star">✦</div>
+      <h2>¡Gracias por tu compra!</h2>
+      <p class="verse2">Venid y adoremos al Niño Jesús</p>
+      <p>Te esperamos el <b>${esc(EVENTO.fecha)}</b> a las <b>${esc(EVENTO.hora)}</b> en el <b>${esc(EVENTO.lugar)}</b>.<br><span class="note">${esc(EVENTO.direccion)}</span></p>
+      <div class="remind">${p === "Efectivo"
+        ? `Recuerda pagar <b>${money(t)}</b> en efectivo en la entrada, antes de ingresar.`
+        : `Para confirmar tu pago de <b>${money(t)}</b> por ${esc(p)}, envía el comprobante a la boletería.`}</div>
+      ${p === "Efectivo" ? "" : `<a class="btn pri big" href="https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>`}
+      <button class="btn ${p === "Efectivo" ? "pri big" : ""}" id="okBack" style="margin-top:8px">Volver a ver mis boletas</button>
+      <button class="btn" id="okNew" style="margin-top:8px">Reservar más boletas</button>
     </div>`;
-  $("#sOk").hidden = false;
-  $("#okDl").onclick = () => download(pdf, list);
-  $("#okWa").onclick = () => shareWa(pdf, list);
-  $("#okNew").onclick = () => { $("#sOk").hidden = true; scrollTo({ top: 0, behavior: "smooth" }); };
+    $("#okBack").onclick = step2;
+    $("#okNew").onclick = () => { sheet.hidden = true; scrollTo({ top: 0, behavior: "smooth" }); };
+  };
+  step1(); sheet.hidden = false; box.scrollTop = 0;
 }
 
 renderMap(); renderSel(); requestAnimationFrame(center);
