@@ -149,12 +149,13 @@ header .who button{background:none;border:0;color:var(--gold);font-size:12px;tex
 </form></div>
 
 <script src="../lib/qrcode.js"></script>
-<script type="module">
-import { EVENTO, PRECIOS, mensaje } from "../shared/config.js";
+<script type="module">import { EVENTO, PRECIOS, mensaje } from "../shared/config.js";
 import { createStore } from "../shared/db.js";
 import { $, esc, money, toast, genCode, openWhatsApp, loginGate, hhmm } from "../shared/common.js";
 import { preloadTicket, drawTicket, canvasToBlobSync, copyImage } from "../shared/ticket.js";
 import { SEATS, SEAT, SECS, LEVEL, levelSeats, rowLabels, isBlocked, sortSeats, seatLabel, exitIcon } from "../shared/sala.js";
+(async () => {
+
 
 qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
 const store = await createStore();
@@ -336,6 +337,8 @@ loginGate(store, (u) => {
   me = u.uid;
   store.onTickets((m) => { T = m; renderAll(); }, () => toast("No se pudieron cargar las ventas. Revisa la conexión.", 6000));
 });
+
+})().catch((e) => { console.error(e); document.body.insertAdjacentHTML("afterbegin", "<div class=\"demo\">No se pudo iniciar la app. Revisa tu conexión y recarga.</div>"); });
 </script>
 </body>
 </html>

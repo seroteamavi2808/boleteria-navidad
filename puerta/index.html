@@ -77,11 +77,12 @@ video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:
 </form></div>
 
 <script src="../lib/jsqr.js"></script>
-<script type="module">
-import { createStore } from "../shared/db.js";
+<script type="module">import { createStore } from "../shared/db.js";
 import { $, esc, money, toast, hhmm, loginGate } from "../shared/common.js";
 import { codeFromQR } from "../shared/ticket.js";
 import { miniMap, sortSeats, doorName, SECS } from "../shared/sala.js";
+(async () => {
+
 
 const store = await createStore();
 $("#demoBar").hidden = !store.demo;
@@ -195,6 +196,8 @@ loginGate(store, (u) => {
   me = u.email; $("#who").textContent = store.demo ? "" : "Sesión: " + u.email;
   store.onTickets((m) => { T = m; renderCount(); if (curSeat && !$("#sRes").hidden) {} }, () => toast("No se pudieron cargar las boletas. Revisa la conexión.", 6000));
 });
+
+})().catch((e) => { console.error(e); document.body.insertAdjacentHTML("afterbegin", "<div class=\"demo\">No se pudo iniciar la app. Revisa tu conexión y recarga.</div>"); });
 </script>
 </body>
 </html>

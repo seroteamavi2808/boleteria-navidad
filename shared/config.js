@@ -42,7 +42,8 @@ export const PAGO = {
   whatsapp: "573206606756",            // número para dudas y comprobantes (con 57)
   whatsappTexto: "+57 320 660 6756",
   nequi: "320 660 6756",               // celular Nequi
-  bancolombiaTexto: "Cuenta Bancolombia (agrega aquí el tipo y número)",
+  bancolombiaTexto: "Ahorros Bancolombia 91231411475",
+  bancolombiaCuenta: "91231411475",
   bancolombiaQR: "../assets/qr-bancolombia.png"   // sube la imagen del QR con este nombre
 };
 

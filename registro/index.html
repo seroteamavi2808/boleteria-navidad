@@ -69,7 +69,8 @@ body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%)
 .total span{color:var(--mute)}.total b{font-size:28px;color:var(--gold);white-space:nowrap}
 .step{font:700 13px Montserrat;color:var(--gold);margin:16px 0 4px;letter-spacing:.04em}
 .pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pay button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#2a060980;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.pay button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#2a060980;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);padding:4px}
+@media(max-width:420px){.pay button{font-size:12.5px}}
 .pay button.on{background:var(--gold);color:#2a0609;border-color:var(--gold)}
 .payinfo{margin-top:10px;padding:12px;border-radius:14px;background:#2a0609a0;border:1px solid #ecc48233;font-size:14px}
 .payinfo img{display:block;width:180px;max-width:70%;margin:6px auto 8px;border-radius:12px;background:#fff}
@@ -146,8 +147,7 @@ import { SEAT, SECS, LEVEL, levelSeats, rowLabels, isBlocked, sortSeats, seatLab
 
 qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
 preloadTicket();
-const store = await createPublicStore();
-$("#demoBar").hidden = !store.demo;
+let store = null;
 
 let taken = {}, sel = [], pay = "", level = 1, S = 0, busy = false;
 const MAX = SALA.maxPorCompra || 10;
@@ -224,14 +224,15 @@ function renderPay() {
   $("#goBtn").textContent = pay === "Efectivo" ? "Reservar y descargar mis boletas" : "Pagar y descargar mis boletas";
   if (!pay) { box.hidden = true; return; }
   box.hidden = false;
-  if (pay === "Transferencia") box.innerHTML = `<div>Escanea el QR desde la app de tu banco y transfiere <b>${t}</b>.</div>
-    <img src="${esc(PAGO.bancolombiaQR)}" alt="QR de la cuenta Bancolombia" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'note',textContent:'(El QR de la cuenta se publicará pronto.)'}))">
-    <div class="note">${esc(PAGO.bancolombiaTexto)}</div><div class="note" style="margin-top:6px">Después envía el comprobante al WhatsApp ${esc(PAGO.whatsappTexto)}.</div>`;
+  if (pay === "Transferencia") box.innerHTML = `<div>Transfiere <b>${t}</b> a esta cuenta:</div>
+    <div class="row"><span><span class="note">Ahorros Bancolombia</span><br><span class="big">${esc(PAGO.bancolombiaCuenta)}</span></span><button type="button" class="btn sm" data-copy="${esc(PAGO.bancolombiaCuenta)}">Copiar</button></div>
+    <img src="${esc(PAGO.bancolombiaQR)}" alt="QR de la cuenta Bancolombia" onerror="this.remove()">
+    <div class="note" style="margin-top:6px">Después envía el comprobante al WhatsApp ${esc(PAGO.whatsappTexto)}.</div>`;
   if (pay === "Nequi") box.innerHTML = `<div>Envía <b>${t}</b> por Nequi a este número:</div>
-    <div class="row"><span class="big">${esc(PAGO.nequi)}</span><button type="button" class="btn sm" id="cpN">Copiar</button></div>
+    <div class="row"><span class="big">${esc(PAGO.nequi)}</span><button type="button" class="btn sm" data-copy="${esc(PAGO.nequi.replace(/\D/g, ""))}">Copiar</button></div>
     <div class="note" style="margin-top:6px">Después envía el comprobante al WhatsApp ${esc(PAGO.whatsappTexto)}.</div>`;
   if (pay === "Efectivo") box.innerHTML = `<div>Pagas <b>${t}</b> en efectivo en la entrada, el día de la obra, antes de ingresar.</div><div class="note" style="margin-top:6px">Llega con tiempo para pagar con calma.</div>`;
-  const cp = $("#cpN"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(PAGO.nequi.replace(/\D/g, "")); toast("Número copiado"); } catch (e) { toast("No se pudo copiar"); } };
+  box.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Número copiado"); } catch (e) { toast("No se pudo copiar"); } });
 }
 
 /* ---- compra ---- */
@@ -242,6 +243,7 @@ $("#form").addEventListener("submit", async (e) => {
   if (name.length < 3) { err.textContent = "Escribe tu nombre completo."; $("#fName").focus(); return; }
   if (phone.replace(/\D/g, "").length < 7) { err.textContent = "Escribe un celular válido."; $("#fPhone").focus(); return; }
   if (!pay) { err.textContent = "Escoge el medio de pago."; return; }
+  if (!store) { err.textContent = "Conectando con la boletería… intenta de nuevo en unos segundos."; return; }
   err.textContent = ""; busy = true; const btn = $("#goBtn"), label = btn.textContent; btn.disabled = true; btn.textContent = "Reservando…";
   const used = new Set();
   const list = sel.map((id) => { const o = SEAT[id], code = genCode(used); used.add(code);
@@ -285,11 +287,17 @@ function showOk(list, pdf) {
 }
 
 renderMap(); renderSel(); requestAnimationFrame(center);
-store.onSeats((m) => {
-  taken = m; const lost = busy ? [] : sel.filter((id) => taken[id]);
-  if (lost.length) { sel = sel.filter((id) => !taken[id]); toast(`Alguien acaba de ocupar: ${lost.map((id) => seatLabel(SEAT[id])).join(", ")}`, 5000); }
-  renderMap(); renderSel();
-}, () => toast("No se pudo cargar el mapa. Revisa tu conexión.", 6000));
+// Conexión a la base de datos en segundo plano: la página ya funciona mientras tanto.
+const slow = setTimeout(() => toast("Conectando con la boletería… si tarda, revisa tu conexión.", 6000), 10000);
+createPublicStore().then((st) => {
+  store = st; $("#demoBar").hidden = !st.demo;
+  st.onSeats((m) => {
+    clearTimeout(slow);
+    taken = m; const lost = busy ? [] : sel.filter((id) => taken[id]);
+    if (lost.length) { sel = sel.filter((id) => !taken[id]); toast(`Alguien acaba de ocupar: ${lost.map((id) => seatLabel(SEAT[id])).join(", ")}`, 5000); }
+    renderMap(); renderSel();
+  }, () => { clearTimeout(slow); toast("No se pudo cargar la ocupación de sillas. Revisa tu conexión.", 6000); });
+}).catch(() => { clearTimeout(slow); toast("No se pudo conectar con la boletería. Recarga la página.", 8000); });
 </script>
 </body>
 </html>
