@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reserva tu boleta · Una Hermosa Navidad</title>
+<meta name="description" content="Escoge tu silla y reserva tu boleta digital para la obra Una Hermosa Navidad, 15 de diciembre en el Teatro Colegio Bethlemitas.">
+<meta name="theme-color" content="#2a0609">
+<link rel="icon" href="../assets/icon-ventas.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@1,600&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 22% 30%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 8%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 92% 26%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 60% 18%,#fff6 50%,transparent 51%),radial-gradient(1200px 520px at 50% -10%,#8a1a26 0%,transparent 70%),#2a0609;background-attachment:fixed}
+.wrap{max-width:1280px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(3vw,14px) 110px}
+.hero{text-align:center}
+.hero .una{font:600 clamp(16px,2.4vw,22px) Cinzel,serif;letter-spacing:.5em;color:var(--gold);display:block}
+.hero h1{font:700 clamp(36px,7vw,72px)/1 Cinzel,serif;letter-spacing:.06em;margin:.05em 0;background:linear-gradient(180deg,#f8dfa8,#d9a85f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .nav{font:700 clamp(18px,3vw,30px) Cinzel,serif;letter-spacing:.45em;color:var(--gold);display:block}
+.hero .verse{font:italic 600 clamp(20px,2.6vw,28px) "Cormorant Garamond",serif;color:var(--ink);margin:10px 0 4px}
+.hero .when{color:var(--mute);font-size:15px;margin:0}
+.count{display:flex;justify-content:center;gap:clamp(8px,1.6vw,16px);margin:18px 0 22px}
+.count div{min-width:clamp(66px,9vw,96px);padding:10px 8px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#4a0e15,#33080d);text-align:center;box-shadow:0 10px 30px #0005}
+.count b{display:block;font:700 clamp(26px,4vw,40px)/1 Montserrat;color:var(--gold);font-variant-numeric:tabular-nums}
+.count span{font-size:12px;color:var(--mute);text-transform:none}
+.count.live{font:700 22px Cinzel,serif;color:var(--gold)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);gap:20px;align-items:start}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,#45101a,#33090f);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 20px 50px #0006}
+.mapcard{padding:12px}
+.lvbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.lvtabs{display:flex;gap:6px;flex:1;background:#2a0609;border:1px solid var(--line);border-radius:99px;padding:4px}
+.lvtabs button{flex:1;min-height:42px;border-radius:99px;border:0;background:transparent;font-weight:700;font-size:14px;cursor:pointer;color:var(--mute)}
+.lvtabs button.on{background:var(--gold);color:#2a0609}
+.lvtabs small{font-weight:600;opacity:.8}
+@media(max-width:520px){.lvtabs small{display:none}}
+.zoom{display:flex;gap:4px}.zoom button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#2a0609;font-size:22px;font-weight:700;cursor:pointer;color:var(--gold)}
+.theatre{position:relative;overflow:auto;border-radius:16px;max-height:76vh;background:radial-gradient(800px 380px at 50% -8%,#7a1622 0%,transparent 70%),linear-gradient(#3d0a10,#220407)}
+.map{position:relative;margin:0 auto}
+.map .stage{position:absolute;display:flex;align-items:center;justify-content:center;gap:.6em;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(180deg,#f6dca8,#d9a85f);color:#2a0609;font:700 calc(var(--s)*.55) Cinzel,serif;letter-spacing:.35em;box-shadow:0 0 calc(var(--s)*1.4) #ecc48255}
+.map .sect{position:absolute;transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--s)*.42) Cinzel,serif;letter-spacing:.14em}
+.map .sect i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.5em;vertical-align:-.05em}
+.map .rl{position:absolute;width:calc(var(--s)*1.1);text-align:center;font:700 calc(var(--s)*.38) Montserrat;color:#ecc482aa;line-height:calc(var(--s)*.84)}
+.map .ing{position:absolute;border:1.5px dashed #ecc48266;border-radius:calc(var(--s)*.6);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold);font:700 calc(var(--s)*.5) Cinzel,serif;background:#ecc4820d}
+.map .door{position:absolute;display:flex;align-items:center;gap:5px;font:700 calc(var(--s)*.32) Montserrat;color:#7fd3a0;white-space:nowrap}
+.map .door.salida{flex-direction:column;gap:2px;color:#c9a99f}.map .exit.entrada rect{fill:#2f8a5a}.map .exit.salida rect{fill:#7a5a58}
+.seat{position:absolute;width:calc(var(--s)*.86);height:calc(var(--s)*.84);padding:0;cursor:pointer;border:0;border-radius:42% 42% 24% 24%/48% 48% 22% 22%;font:700 calc(var(--s)*.36) Montserrat;color:var(--c);background:var(--t);box-shadow:inset 0 0 0 1.4px var(--b),inset 0 -3px 0 #0003}
+.seat:hover{background:var(--b);color:#2a0609}
+.seat.taken{background:#4d1a20;box-shadow:none;color:transparent;cursor:not-allowed}
+.seat.sel{background:#fff;color:#2a0609;box-shadow:0 0 0 2px var(--c),0 0 calc(var(--s)*.6) var(--c)}
+.seat.tiny{color:transparent}.seat.sel.tiny{color:transparent}
+@media(prefers-reduced-motion:no-preference){.seat{transition:transform .12s,background .15s}.seat:hover{transform:translateY(-2px)}}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;margin-top:12px;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .st i{border-radius:4px}
+.panel{position:sticky;top:14px}
+.panel h2{font:700 24px/1.1 Cinzel,serif;color:var(--gold);margin:0 0 4px}
+.prices{display:flex;gap:8px;margin:10px 0 14px}
+.prices div{flex:1;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:#2a060955}
+.prices b{display:block;font-size:20px;color:var(--gold)}.prices span{font-size:12px;color:var(--mute)}
+.sel-list{display:grid;gap:6px;margin:6px 0 10px}
+.si{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#2a060980;border:1px solid #ecc4821f}
+.si i{width:12px;height:12px;border-radius:50%}
+.si .l{font-size:14px}.si .l b{display:block;font-size:15px}
+.si .p{font-weight:700;white-space:nowrap}
+.si button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;font-size:18px;line-height:1}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:16px 8px;border:1px dashed var(--line);border-radius:14px;margin:6px 0 10px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.total span{color:var(--mute)}.total b{font-size:28px;color:var(--gold);white-space:nowrap}
+.step{font:700 13px Montserrat;color:var(--gold);margin:16px 0 4px;letter-spacing:.04em}
+.pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pay button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#2a060980;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink)}
+.pay button.on{background:var(--gold);color:#2a0609;border-color:var(--gold)}
+.payinfo{margin-top:10px;padding:12px;border-radius:14px;background:#2a0609a0;border:1px solid #ecc48233;font-size:14px}
+.payinfo img{display:block;width:180px;max-width:70%;margin:6px auto 8px;border-radius:12px;background:#fff}
+.payinfo .big{font:700 22px Montserrat;color:var(--gold);letter-spacing:.03em}
+.payinfo .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.go{margin-top:14px}
+.fine{font-size:12px;color:var(--mute);margin-top:10px;text-align:center}
+.wa{display:inline-flex;align-items:center;gap:8px;color:#7fd3a0;text-decoration:none;font-weight:700}
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#1a0305f0;border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+.mbar b{color:var(--gold);font-size:18px}
+@media(max-width:940px){.mbar.show{display:flex}.panel{position:static}}
+.ok h2{margin-bottom:8px}.ok .codes{display:grid;gap:6px;margin:10px 0}
+.ok .codes div{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:#2a060980;font-size:14px}
+.err{color:#f6a39a;font-size:13px;min-height:18px;margin-top:6px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Modo demo: las reservas quedan solo en este navegador.</div>
+<div class="wrap">
+  <header class="hero">
+    <span class="una">UNA</span><h1>HERMOSA</h1><span class="nav">NAVIDAD</span>
+    <p class="verse">Venid y adoremos al Niño Jesús</p>
+    <p class="when" id="when"></p>
+  </header>
+  <div class="count" id="count" aria-live="polite"></div>
+
+  <div class="grid">
+    <section class="card mapcard" aria-label="Mapa del teatro">
+      <div class="lvbar"><div class="lvtabs"><button class="on" data-l="1">Platea <small>· Nivel 1</small></button><button data-l="2">Balcón <small>· Nivel 2</small></button></div>
+        <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zIn" aria-label="Acercar">+</button></div></div>
+      <div class="theatre" id="theatre"><div class="map" id="map"></div></div>
+      <div class="legend" id="zones"></div>
+      <div class="legend"><span class="st"><i style="background:#fff;box-shadow:0 0 0 2px var(--gold)"></i>Tu selección</span><span class="st"><i style="background:#4d1a20"></i>Ocupada</span></div>
+    </section>
+
+    <aside class="card panel" id="panel">
+      <h2>Tu boletería</h2>
+      <div class="prices"><div><b id="pPla"></b><span>Platea · Nivel 1</span></div><div><b id="pBal"></b><span>Balcón · Nivel 2</span></div></div>
+      <div id="selBox"></div>
+      <div class="total"><span>Subtotal</span><b id="total">$0</b></div>
+
+      <form id="form" autocomplete="on" novalidate>
+        <div class="step">1 · TUS DATOS</div>
+        <label for="fName">Nombre completo</label><input id="fName" name="name" autocomplete="name" maxlength="60" required>
+        <label for="fPhone">Celular (WhatsApp)</label><input id="fPhone" name="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required>
+        <label for="fEmail">Correo (opcional)</label><input id="fEmail" name="email" type="email" autocomplete="email" maxlength="80">
+        <div class="step">2 · MEDIO DE PAGO</div>
+        <div class="pay" id="pay"><button type="button" data-p="Transferencia">Transferencia</button><button type="button" data-p="Nequi">Nequi</button><button type="button" data-p="Efectivo">Efectivo</button></div>
+        <div class="payinfo" id="payInfo" hidden></div>
+        <div class="err" id="err"></div>
+        <button class="btn pri big go" id="goBtn" type="submit">Pagar y descargar mis boletas</button>
+        <p class="fine">Tus boletas son digitales: se descargan en un PDF con un QR por silla. Preséntalo en la entrada.</p>
+        <p class="fine"><a class="wa" id="waHelp" target="_blank" rel="noopener"></a></p>
+      </form>
+    </aside>
+  </div>
+  <footer id="foot"></footer>
+</div>
+
+<div class="mbar" id="mbar"><span id="mbarTxt"></span><button class="btn pri" id="mbarBtn">Continuar</button></div>
+
+<div class="sheet" id="sOk" hidden><div class="in ok" id="okBody"></div></div>
+
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/jspdf.js"></script>
+<script type="module">
+import { EVENTO, PRECIOS, PAGO, SALA } from "../shared/config.js";
+import { createPublicStore } from "../shared/db.js";
+import { $, esc, money, toast, genCode } from "../shared/common.js";
+import { preloadTicket, drawTicket } from "../shared/ticket.js";
+import { SEAT, SECS, LEVEL, levelSeats, rowLabels, isBlocked, sortSeats, seatLabel, exitIcon } from "../shared/sala.js";
+
+qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+preloadTicket();
+const store = await createPublicStore();
+$("#demoBar").hidden = !store.demo;
+
+let taken = {}, sel = [], pay = "", level = 1, S = 0, busy = false;
+const MAX = SALA.maxPorCompra || 10;
+
+/* ---- cabecera y cronómetro ---- */
+$("#when").textContent = `${EVENTO.fecha} · ${EVENTO.hora} · ${EVENTO.lugar}`;
+$("#pPla").textContent = money(PRECIOS.platea); $("#pBal").textContent = money(PRECIOS.balcon);
+$("#foot").textContent = `${EVENTO.lugar} · ${EVENTO.direccion}`;
+const start = new Date(EVENTO.inicio).getTime();
+function tick() {
+  const ms = start - Date.now(), c = $("#count");
+  if (ms <= 0) { c.className = "count live"; c.textContent = "¡La obra ya comenzó!"; return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+  c.innerHTML = [[d, d === 1 ? "día" : "días"], [h, "horas"], [m, "minutos"], [s, "segundos"]].map(([v, l]) => `<div><b>${String(v).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
+}
+tick(); setInterval(tick, 1000);
+$("#waHelp").href = `https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent("Hola, tengo una pregunta sobre las boletas de Una Hermosa Navidad.")}`;
+$("#waHelp").textContent = `¿Dudas? WhatsApp ${PAGO.whatsappTexto}`;
+
+/* ---- mapa ---- */
+const PAD = 2.3;
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const TINT = Object.fromEntries(Object.entries(SECS).map(([k, v]) => [k, { c: v.color, t: rgba(v.color, .16), b: rgba(v.color, .75) }]));
+const isSel = (id) => sel.includes(id);
+function fitS() { const w = $("#theatre").clientWidth || 360; const f = Math.floor(w / (LEVEL[1].w + PAD * 2 + .5)); return Math.max(w >= 560 ? 15 : 20, Math.min(30, f)); }
+function renderMap() {
+  if (!S) S = fitS();
+  const lv = LEVEL[level], top = (level === 1 ? 4.6 : 2.4) * S, rowH = 1.16 * S;
+  const X = (x) => (x + PAD) * S, Y = (y) => top + y * rowH;
+  const W = (lv.w + PAD * 2) * S, H = Y(lv.rows) + (level === 1 ? 2.4 : 1) * S;
+  let h = "";
+  if (level === 1) h += `<div class="stage" style="left:${X(1)}px;width:${(lv.w - 2) * S}px;top:0;height:${1.7 * S}px">✦ ESCENARIO ✦</div>`;
+  lv.sections.forEach(([k, cx]) => { h += `<div class="sect" style="left:${X(cx)}px;top:${top - 1.25 * S}px;color:${SECS[k].color}"><i style="background:${SECS[k].color}"></i>${esc(SECS[k].name)}</div>`; });
+  (lv.doors || []).forEach((d) => { const f = d.kind === "entrada", z = (f ? 1.15 : .9) * S;
+    h += `<div class="door ${d.kind}" style="left:${X(d.x) - z / 2 - (f ? .2 * S : 0)}px;top:${f ? top - 1.75 * S : Y(31) + .9 * S}px"><svg width="${z}" height="${z}">${exitIcon(0, 0, z, true, d.kind)}</svg><span>${f ? "Entrada" : "Salida"}</span></div>`; });
+  if (lv.ingreso) { const g = lv.ingreso; h += `<div class="ing" style="left:${X(g.x0)}px;top:${Y(g.y0)}px;width:${(g.x1 - g.x0) * S}px;height:${(g.y1 - g.y0) * rowH}px">Ingreso</div>`; }
+  rowLabels(level).forEach((r, i) => { h += `<span class="rl" style="left:${X(-2)}px;top:${Y(i)}px">${r}</span><span class="rl" style="left:${X(lv.w + .1)}px;top:${Y(i)}px">${r}</span>`; });
+  for (const o of levelSeats(level)) {
+    const occ = taken[o.id] || isBlocked(o.id), st = occ && !isSel(o.id) ? "taken" : isSel(o.id) ? "sel" : "", c = TINT[o.sec];
+    h += `<button class="seat ${st}${S < 17 ? " tiny" : ""}" data-id="${o.id}" style="left:${X(o.x).toFixed(1)}px;top:${Y(o.y).toFixed(1)}px;--c:${c.c};--t:${c.t};--b:${c.b}" aria-label="${esc(seatLabel(o))}, ${st === "taken" ? "ocupada" : st === "sel" ? "seleccionada" : "libre, " + money(o.price)}" ${st === "taken" ? "disabled" : ""}>${st === "sel" ? "✓" : o.num}</button>`;
+  }
+  const m = $("#map"); m.style.width = W + "px"; m.style.height = H + "px"; m.style.setProperty("--s", S + "px"); m.innerHTML = h;
+  $("#zones").innerHTML = lv.sections.map(([k]) => `<span><i style="background:${SECS[k].color}"></i>${esc(SECS[k].name)}</span>`).join("");
+}
+function center() { const th = $("#theatre"); th.scrollLeft = (th.scrollWidth - th.clientWidth) / 2; }
+document.querySelectorAll(".lvtabs button").forEach((b) => b.onclick = () => { level = +b.dataset.l; document.querySelectorAll(".lvtabs button").forEach((x) => x.classList.toggle("on", x === b)); renderMap(); $("#theatre").scrollTop = 0; center(); });
+$("#zIn").onclick = () => { S = Math.min(44, S + 4); renderMap(); };
+$("#zOut").onclick = () => { S = Math.max(10, S - 4); renderMap(); };
+addEventListener("resize", () => { const f = fitS(); if (Math.abs(f - S) > 3 && S <= 30) { S = f; renderMap(); } });
+$("#map").addEventListener("click", (e) => {
+  const b = e.target.closest(".seat"); if (!b || b.disabled) return; const id = b.dataset.id;
+  if (isSel(id)) sel = sel.filter((x) => x !== id);
+  else { if (sel.length >= MAX) return toast(`Máximo ${MAX} boletas por inscripción`); sel.push(id); }
+  renderMap(); renderSel();
+});
+
+/* ---- boletería ---- */
+const total = () => sel.reduce((a, id) => a + SEAT[id].price, 0);
+function renderSel() {
+  sel.sort(sortSeats);
+  $("#selBox").innerHTML = sel.length ? `<div class="sel-list">${sel.map((id) => { const o = SEAT[id]; return `<div class="si"><i style="background:${o.color}"></i><span class="l"><b>Fila ${esc(o.row)} · Silla ${o.num}</b>${esc(o.secName)}</span><span class="p">${money(o.price)}</span><button type="button" data-x="${id}" aria-label="Quitar ${esc(seatLabel(o))}">×</button></div>`; }).join("")}</div>`
+    : `<div class="empty">Toca las sillas libres en el mapa para agregarlas. Puedes escoger varias.</div>`;
+  $("#total").textContent = money(total());
+  $("#mbar").classList.toggle("show", sel.length > 0);
+  $("#mbarTxt").innerHTML = `${sel.length} boleta${sel.length === 1 ? "" : "s"} · <b>${money(total())}</b>`;
+  renderPay();
+}
+$("#selBox").addEventListener("click", (e) => { const b = e.target.closest("[data-x]"); if (!b) return; sel = sel.filter((x) => x !== b.dataset.x); renderMap(); renderSel(); });
+$("#mbarBtn").onclick = () => $("#panel").scrollIntoView({ behavior: "smooth" });
+
+document.querySelectorAll("#pay button").forEach((b) => b.onclick = () => { pay = b.dataset.p; document.querySelectorAll("#pay button").forEach((x) => x.classList.toggle("on", x === b)); renderPay(); $("#err").textContent = ""; });
+function renderPay() {
+  const box = $("#payInfo"), t = money(total());
+  $("#goBtn").textContent = pay === "Efectivo" ? "Reservar y descargar mis boletas" : "Pagar y descargar mis boletas";
+  if (!pay) { box.hidden = true; return; }
+  box.hidden = false;
+  if (pay === "Transferencia") box.innerHTML = `<div>Escanea el QR desde la app de tu banco y transfiere <b>${t}</b>.</div>
+    <img src="${esc(PAGO.bancolombiaQR)}" alt="QR de la cuenta Bancolombia" onerror="this.replaceWith(Object.assign(document.createElement('p'),{className:'note',textContent:'(El QR de la cuenta se publicará pronto.)'}))">
+    <div class="note">${esc(PAGO.bancolombiaTexto)}</div><div class="note" style="margin-top:6px">Después envía el comprobante al WhatsApp ${esc(PAGO.whatsappTexto)}.</div>`;
+  if (pay === "Nequi") box.innerHTML = `<div>Envía <b>${t}</b> por Nequi a este número:</div>
+    <div class="row"><span class="big">${esc(PAGO.nequi)}</span><button type="button" class="btn sm" id="cpN">Copiar</button></div>
+    <div class="note" style="margin-top:6px">Después envía el comprobante al WhatsApp ${esc(PAGO.whatsappTexto)}.</div>`;
+  if (pay === "Efectivo") box.innerHTML = `<div>Pagas <b>${t}</b> en efectivo en la entrada, el día de la obra, antes de ingresar.</div><div class="note" style="margin-top:6px">Llega con tiempo para pagar con calma.</div>`;
+  const cp = $("#cpN"); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(PAGO.nequi.replace(/\D/g, "")); toast("Número copiado"); } catch (e) { toast("No se pudo copiar"); } };
+}
+
+/* ---- compra ---- */
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (busy) return;
+  const name = $("#fName").value.trim(), phone = $("#fPhone").value.trim(), email = $("#fEmail").value.trim(), err = $("#err");
+  if (!sel.length) { err.textContent = "Escoge al menos una silla en el mapa."; return; }
+  if (name.length < 3) { err.textContent = "Escribe tu nombre completo."; $("#fName").focus(); return; }
+  if (phone.replace(/\D/g, "").length < 7) { err.textContent = "Escribe un celular válido."; $("#fPhone").focus(); return; }
+  if (!pay) { err.textContent = "Escoge el medio de pago."; return; }
+  err.textContent = ""; busy = true; const btn = $("#goBtn"), label = btn.textContent; btn.disabled = true; btn.textContent = "Reservando…";
+  const used = new Set();
+  const list = sel.map((id) => { const o = SEAT[id], code = genCode(used); used.add(code);
+    return { seat: id, sec: o.sec, secName: o.secName, color: o.color, level: o.level, cat: o.cat, row: o.row, num: o.num, name, phone, email: email || null,
+      pay, paid: false, price: o.price, code, createdAt: Date.now(), checkedIn: false, checkedAt: null, status: "sold", source: "web" }; });
+  try {
+    await store.buy(list);
+    const pdf = await makePdf(list);
+    sel = []; renderMap(); renderSel(); showOk(list, pdf);
+    download(pdf, list);
+  } catch (x) {
+    if (x && x.taken) { sel = sel.filter((id) => !x.taken.includes(id)); renderMap(); renderSel(); err.textContent = `Lo sentimos: ${x.taken.map((id) => seatLabel(SEAT[id])).join(", ")} se acaba de ocupar. Escoge otra silla.`; }
+    else err.textContent = "No se pudo completar la reserva. Revisa tu conexión e intenta de nuevo.";
+  } finally { busy = false; btn.disabled = false; btn.textContent = label; }
+});
+async function makePdf(list) {
+  await preloadTicket();
+  const doc = new jspdf.jsPDF({ unit: "pt", format: [396, 612] });
+  list.forEach((t, i) => { if (i) doc.addPage([396, 612]); doc.addImage(drawTicket(t).toDataURL("image/jpeg", .9), "JPEG", 0, 0, 396, 612); });
+  return doc.output("blob");
+}
+function download(blob, list) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `Boletas_Hermosa_Navidad_${list[0].name.split(" ")[0]}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+}
+function showOk(list, pdf) {
+  const t = list.reduce((a, x) => a + x.price, 0), p = list[0].pay;
+  const msg = `Hola, soy ${list[0].name}. Reservé ${list.length} boleta${list.length > 1 ? "s" : ""} para Una Hermosa Navidad (${list.map((x) => x.code).join(", ")}). ` + (p === "Efectivo" ? "Pagaré en efectivo en la entrada." : `Adjunto el comprobante de pago por ${money(t)} (${p}).`);
+  $("#okBody").innerHTML = `<h2>¡Listo, ${esc(list[0].name.split(" ")[0])}!</h2>
+    <p>Tus boletas se están descargando en un PDF. Guárdalo y presenta el QR en la entrada.</p>
+    <div class="codes">${list.map((x) => `<div><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x.color};margin-right:6px"></i>${esc(x.secName)} · Fila ${esc(x.row)} · Silla ${x.num}</span><b>${esc(x.code)}</b></div>`).join("")}</div>
+    <p class="note">${p === "Efectivo" ? `Recuerda pagar ${money(t)} en efectivo en la entrada.` : `Total a pagar: <b>${money(t)}</b> por ${esc(p)}. Envía el comprobante por WhatsApp para confirmar tu pago.`}</p>
+    <div style="display:grid;gap:8px;margin-top:12px">
+      <button class="btn pri big" id="okDl">Descargar mis boletas otra vez</button>
+      ${p === "Efectivo" ? "" : `<a class="btn" href="https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>`}
+      <button class="btn" id="okNew">Reservar más boletas</button>
+    </div>`;
+  $("#sOk").hidden = false;
+  $("#okDl").onclick = () => download(pdf, list);
+  $("#okNew").onclick = () => { $("#sOk").hidden = true; scrollTo({ top: 0, behavior: "smooth" }); };
+}
+
+renderMap(); renderSel(); requestAnimationFrame(center);
+store.onSeats((m) => {
+  taken = m; const lost = busy ? [] : sel.filter((id) => taken[id]);
+  if (lost.length) { sel = sel.filter((id) => !taken[id]); toast(`Alguien acaba de ocupar: ${lost.map((id) => seatLabel(SEAT[id])).join(", ")}`, 5000); }
+  renderMap(); renderSel();
+}, () => toast("No se pudo cargar el mapa. Revisa tu conexión.", 6000));
+</script>
+</body>
+</html>

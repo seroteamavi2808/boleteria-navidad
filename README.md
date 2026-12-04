@@ -1,11 +1,10 @@
 # Boletería · Una Hermosa Navidad
 
-Son dos apps web que se sincronizan entre sí:
+Son tres programas que comparten los mismos datos y se sincronizan entre sí:
 
-- **Ventas** (`/ventas/`): vendes una silla, se guarda la venta, se copia la imagen de la boleta y se abre WhatsApp con el mensaje.
-- **Puerta** (`/puerta/`): lees el QR con la cámara del iPhone y ves el nombre, el estado, la silla y un mini mapa con la ruta. Desde ahí registras el ingreso.
-
-Las dos son gratis: el hosting es **GitHub Pages** y la base de datos es **Firebase Firestore** (plan Spark, sin tarjeta).
+1. **Reserva tu boleta** (`/registro/`): la página pública a la que lleva el QR del volante. La persona escoge sus sillas en el mapa, ve el subtotal (Platea $40.000, Balcón $30.000), elige cómo pagar (transferencia, Nequi o efectivo) y descarga **un solo PDF con todas sus boletas**. Ahí no se ve quién ocupó las demás sillas.
+2. **Ventas** (`/ventas/`): para ti y tu equipo, con inicio de sesión. Vender, consultar, marcar pagos y reenviar boletas por WhatsApp. Las reservas hechas desde la página pública aparecen marcadas como **web** y con estado **falta pago**, hasta que confirmes el pago.
+3. **Puerta** (`/puerta/`): para el iPhone de la entrada. Escanea el QR y muestra el nombre, el estado, la zona y el mini mapa, y desde ahí se registra el ingreso.
 
 ---
 
@@ -21,7 +20,7 @@ Si `shared/config.js` todavía dice `PEGAR_AQUI`, las apps funcionan en **modo d
 2. **Firestore:** en el menú, ve a *Compilación → Firestore Database → Crear base de datos*.
    - Ubicación: `southamerica-east1` (São Paulo) o la que te sugiera.
    - Modo: **producción**.
-3. **Reglas de seguridad:** en Firestore, abre la pestaña **Reglas** y pega el contenido del archivo `firestore.rules` de esta carpeta. **Cambia los correos** por el tuyo y los de tus ayudantes (en minúsculas). Toca **Publicar**.
+3. **Reglas de seguridad:** en Firestore, abre la pestaña **Reglas** y pega el contenido del archivo `firestore.rules` de esta carpeta. **Cada vez que actualices la app, vuelve a pegar este archivo**: la versión con página pública trae reglas nuevas. **Cambia los correos** por el tuyo y los de tus ayudantes (en minúsculas). Toca **Publicar**.
 4. **Inicio de sesión:** ve a *Compilación → Authentication → Comenzar*, elige **Correo electrónico/contraseña** y actívalo.
    - En la pestaña **Usuarios**, toca *Agregar usuario* para ti y para cada ayudante, con los **mismos correos** que pusiste en las reglas.
 5. **Conectar la app:** ve a *Configuración del proyecto* (la tuerca) → *Tus apps* → ícono **Web `</>`*. Registra la app (no marques Hosting).
@@ -67,6 +66,14 @@ Si `shared/config.js` todavía dice `PEGAR_AQUI`, las apps funcionan en **modo d
    - 🔴 **No válida:** el QR no está registrado.
 3. Si no lees el QR, toca **Buscar** y escribe el código, la silla o el nombre.
 
+## Pagos de la página pública
+
+En `shared/config.js`, bloque `PAGO`, están el número de WhatsApp, el número de Nequi y el texto de la cuenta Bancolombia.
+
+Para que aparezca el **QR de Bancolombia**, guarda la imagen como `assets/qr-bancolombia.png` y súbela a GitHub. Mientras no la subas, la página dice que se publicará pronto.
+
+Si alguien elige transferencia o Nequi, su boleta queda como **falta pago** hasta que tú, en Ventas, toques la silla y elijas **Marcar como pagado**. Si elige efectivo, en la puerta sale en naranja con el valor a cobrar.
+
 ## La sala
 
 El mapa reproduce la distribución real del **Teatro Colegio Bethlemitas**: 1.148 sillas en total.
@@ -93,7 +100,7 @@ Cada silla se identifica como `zona-fila-silla`, por ejemplo `PC-12-5` (Platea C
 
 En `shared/config.js` puedes cambiar:
 
-- `PRECIOS`: `balcon` es el Nivel 2, filas A a H (amarillas en el plano), y `general` es el resto.
+- `PRECIOS`: `platea` es el Nivel 1 ($40.000) y `balcon` es el Nivel 2 ($30.000).
 - `SALA.bloqueadas`: sillas que no se venden, por ejemplo `["PC-1-1", "BC-A-5"]`.
 - Los datos de la obra y el mensaje de WhatsApp.
 

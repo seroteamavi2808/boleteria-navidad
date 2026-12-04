@@ -1,87 +1,147 @@
-// Capa de datos: Firebase (real, sincronizado) o modo demo (local).
+// Capa de datos.
+//  - "sillas/{silla}":  ocupación pública (libre / apartada / vendida). Sin datos personales: cualquiera la puede leer.
+//  - "tickets/{silla}": datos del comprador (nombre, celular, código). Solo el equipo con sesión los puede leer.
+// Firebase (real, sincronizado) o modo demo (local, para probar).
 import { FIREBASE } from "./config.js";
 
 export const DEMO = !FIREBASE.apiKey || FIREBASE.apiKey === "PEGAR_AQUI";
-const HOLD_MS = 3 * 60 * 1000; // una silla queda apartada 3 minutos mientras llenas los datos
+const HOLD_MS = 3 * 60 * 1000; // el equipo aparta una silla 3 minutos mientras llena los datos
 const V = "10.12.2";
+const activeHold = (d) => d && d.status === "hold" && d.holdUntil > Date.now();
 
-export async function createStore() {
-  return DEMO ? demoStore() : firebaseStore();
-}
+// Campos que puede tener una boleta creada desde la página pública (deben coincidir con firestore.rules).
+export const WEB_FIELDS = ["seat", "sec", "secName", "color", "level", "cat", "row", "num", "name", "phone", "email", "pay", "paid", "price", "code", "createdAt", "checkedIn", "checkedAt", "status", "source"];
 
-/* ---------------- Firebase ---------------- */
-async function firebaseStore() {
+let fbCache = null;
+async function fb() {
+  if (fbCache) return fbCache;
   const base = `https://www.gstatic.com/firebasejs/${V}/`;
   const { initializeApp } = await import(base + "firebase-app.js");
   const fs = await import(base + "firebase-firestore.js");
-  const au = await import(base + "firebase-auth.js");
   const app = initializeApp(FIREBASE);
   let db;
-  try {
-    db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) });
-  } catch (e) { db = fs.getFirestore(app); }
-  const auth = au.getAuth(app);
-  const col = fs.collection(db, "tickets");
-  const ref = (seat) => fs.doc(db, "tickets", seat);
-  let user = null;
+  try { db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+  catch (e) { db = fs.getFirestore(app); }
+  fbCache = { app, fs, db, base };
+  return fbCache;
+}
+function merge(sillas, tickets) {
+  const T = {};
+  for (const [id, d] of Object.entries(sillas)) if (activeHold(d)) T[id] = { seat: id, status: "hold", holder: d.holder, holdUntil: d.holdUntil };
+  for (const [id, d] of Object.entries(tickets)) T[id] = { ...d, status: "sold" };
+  return T;
+}
 
+/* ================= Equipo (Ventas y Puerta) ================= */
+export async function createStore() { return DEMO ? demoStaff() : firebaseStaff(); }
+
+async function firebaseStaff() {
+  const { app, fs, db, base } = await fb();
+  const au = await import(base + "firebase-auth.js");
+  const auth = au.getAuth(app);
+  const S = (id) => fs.doc(db, "sillas", id), K = (id) => fs.doc(db, "tickets", id);
+  let user = null;
   return {
     demo: false,
     onUser(cb) { return au.onAuthStateChanged(auth, (u) => { user = u; cb(u ? { email: u.email, uid: u.uid } : null); }); },
     login(email, pass) { return au.signInWithEmailAndPassword(auth, email, pass); },
     logout() { return au.signOut(auth); },
     onTickets(cb, err) {
-      return fs.onSnapshot(col, { includeMetadataChanges: false }, (snap) => {
-        const m = {};
-        snap.forEach((d) => { m[d.id] = d.data(); });
-        cb(m, snap.metadata.fromCache);
-      }, err);
+      let sil = {}, tic = {}, a = false, b = false;
+      const emit = () => { if (a && b) cb(merge(sil, tic)); };
+      const u1 = fs.onSnapshot(fs.collection(db, "sillas"), (s) => { sil = {}; s.forEach((d) => (sil[d.id] = d.data())); a = true; emit(); }, err);
+      const u2 = fs.onSnapshot(fs.collection(db, "tickets"), (s) => { tic = {}; s.forEach((d) => (tic[d.id] = d.data())); b = true; emit(); }, err);
+      return () => { u1(); u2(); };
     },
     async hold(seat) {
       return fs.runTransaction(db, async (tx) => {
-        const s = await tx.get(ref(seat));
-        const now = Date.now();
-        if (s.exists()) {
-          const d = s.data();
-          if (d.status === "sold") return false;
-          if (d.status === "hold" && d.holdUntil > now && d.holder !== user.uid) return false;
-        }
-        tx.set(ref(seat), { seat, status: "hold", holder: user.uid, holdUntil: now + HOLD_MS });
+        const s = await tx.get(S(seat)), k = await tx.get(K(seat));
+        if (k.exists()) return false;
+        if (s.exists()) { const d = s.data(); if (d.status === "sold" || (activeHold(d) && d.holder !== user.uid)) return false; }
+        tx.set(S(seat), { status: "hold", holder: user.uid, holdUntil: Date.now() + HOLD_MS, by: "staff" });
         return true;
       });
     },
-    release(seat) { return fs.deleteDoc(ref(seat)); },
-    sell(seat, data) { return fs.setDoc(ref(seat), { ...data, status: "sold", holder: null, holdUntil: null, createdBy: user?.email || "" }); },
-    update(seat, patch) { return fs.updateDoc(ref(seat), patch); },
-    remove(seat) { return fs.deleteDoc(ref(seat)); }
+    release(seat) { return fs.deleteDoc(S(seat)); },
+    sell(seat, data) {
+      const b = fs.writeBatch(db);
+      b.set(K(seat), { ...data, status: "sold", source: "staff", createdBy: user?.email || "" });
+      b.set(S(seat), { status: "sold", by: "staff" });
+      return b.commit();
+    },
+    update(seat, patch) { return fs.updateDoc(K(seat), patch); },
+    remove(seat) { const b = fs.writeBatch(db); b.delete(K(seat)); b.delete(S(seat)); return b.commit(); }
   };
 }
 
-/* ---------------- Modo demo (solo este navegador) ---------------- */
-function demoStore() {
-  const KEY = "hn_demo_tickets";
-  const bc = "BroadcastChannel" in window ? new BroadcastChannel("hn_demo") : null;
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } };
-  let listeners = [];
-  const emit = () => { const m = read(); listeners.forEach((f) => f(m, false)); };
-  const write = (m) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} emit(); bc && bc.postMessage(1); };
-  if (bc) bc.onmessage = emit;
-  window.addEventListener("storage", (e) => { if (e.key === KEY) emit(); });
+/* ================= Público (página de inscripción) ================= */
+export async function createPublicStore() { return DEMO ? demoPublic() : firebasePublic(); }
+
+async function firebasePublic() {
+  const { fs, db } = await fb();
+  const S = (id) => fs.doc(db, "sillas", id), K = (id) => fs.doc(db, "tickets", id);
+  return {
+    demo: false,
+    onSeats(cb, err) {
+      return fs.onSnapshot(fs.collection(db, "sillas"), (s) => { const m = {}; s.forEach((d) => { if (d.data().status === "sold" || activeHold(d.data())) m[d.id] = 1; }); cb(m); }, err);
+    },
+    // Compra todas las sillas o ninguna. Si alguna se ocupó, lanza { taken: [...] }.
+    async buy(list) {
+      return fs.runTransaction(db, async (tx) => {
+        const snaps = [];
+        for (const t of list) snaps.push(await tx.get(S(t.seat)));
+        const taken = list.filter((t, i) => snaps[i].exists() && (snaps[i].data().status === "sold" || activeHold(snaps[i].data()))).map((t) => t.seat);
+        if (taken.length) throw { taken };
+        for (const t of list) {
+          const clean = Object.fromEntries(WEB_FIELDS.map((f) => [f, t[f] ?? null]));
+          tx.set(K(t.seat), clean);
+          tx.set(S(t.seat), { status: "sold", by: "web" });
+        }
+        return true;
+      });
+    }
+  };
+}
+
+/* ================= Modo demo (solo este navegador) ================= */
+const KEY = "hn_demo_v2";
+const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("hn_demo") : null;
+const readD = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { sillas: {}, tickets: {} }; } catch (e) { return { sillas: {}, tickets: {} }; } };
+let demoListeners = [];
+const emitD = () => { const d = readD(); demoListeners.forEach((f) => f(d)); };
+const writeD = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} emitD(); bc && bc.postMessage(1); };
+if (bc) bc.onmessage = emitD;
+if (typeof window !== "undefined") window.addEventListener("storage", (e) => { if (e.key === KEY) emitD(); });
+function onD(f) { demoListeners.push(f); setTimeout(() => f(readD()), 0); return () => { demoListeners = demoListeners.filter((x) => x !== f); }; }
+
+function demoStaff() {
   const me = "demo";
   return {
     demo: true,
     onUser(cb) { setTimeout(() => cb({ email: "modo demo", uid: me }), 0); return () => {}; },
-    login() { return Promise.resolve(); },
-    logout() { return Promise.resolve(); },
-    onTickets(cb) { listeners.push(cb); setTimeout(() => cb(read(), false), 0); return () => { listeners = listeners.filter((f) => f !== cb); }; },
+    login() { return Promise.resolve(); }, logout() { return Promise.resolve(); },
+    onTickets(cb) { return onD((d) => cb(merge(d.sillas, d.tickets))); },
     async hold(seat) {
-      const m = read(), d = m[seat], now = Date.now();
-      if (d && (d.status === "sold" || (d.status === "hold" && d.holdUntil > now && d.holder !== me))) return false;
-      m[seat] = { seat, status: "hold", holder: me, holdUntil: now + HOLD_MS }; write(m); return true;
+      const d = readD(), s = d.sillas[seat];
+      if (d.tickets[seat] || (s && (s.status === "sold" || (activeHold(s) && s.holder !== me)))) return false;
+      d.sillas[seat] = { status: "hold", holder: me, holdUntil: Date.now() + HOLD_MS, by: "staff" }; writeD(d); return true;
     },
-    async release(seat) { const m = read(); delete m[seat]; write(m); },
-    async sell(seat, data) { const m = read(); m[seat] = { ...data, status: "sold", holder: null, holdUntil: null, createdBy: "demo" }; write(m); },
-    async update(seat, patch) { const m = read(); if (m[seat]) { m[seat] = { ...m[seat], ...patch }; write(m); } },
-    async remove(seat) { const m = read(); delete m[seat]; write(m); }
+    async release(seat) { const d = readD(); delete d.sillas[seat]; writeD(d); },
+    async sell(seat, data) { const d = readD(); d.tickets[seat] = { ...data, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[seat] = { status: "sold", by: "staff" }; writeD(d); },
+    async update(seat, patch) { const d = readD(); if (d.tickets[seat]) { d.tickets[seat] = { ...d.tickets[seat], ...patch }; writeD(d); } },
+    async remove(seat) { const d = readD(); delete d.tickets[seat]; delete d.sillas[seat]; writeD(d); }
+  };
+}
+function demoPublic() {
+  return {
+    demo: true,
+    onSeats(cb) { return onD((d) => { const m = {}; for (const [id, s] of Object.entries(d.sillas)) if (s.status === "sold" || activeHold(s)) m[id] = 1; cb(m); }); },
+    async buy(list) {
+      const d = readD();
+      const taken = list.filter((t) => { const s = d.sillas[t.seat]; return d.tickets[t.seat] || (s && (s.status === "sold" || activeHold(s))); }).map((t) => t.seat);
+      if (taken.length) throw { taken };
+      for (const t of list) { d.tickets[t.seat] = Object.fromEntries(WEB_FIELDS.map((f) => [f, t[f] ?? null])); d.sillas[t.seat] = { status: "sold", by: "web" }; }
+      writeD(d); return true;
+    }
   };
 }

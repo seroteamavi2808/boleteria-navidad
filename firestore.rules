@@ -1,16 +1,49 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Solo estas personas pueden ver y modificar las boletas.
-    // Cambia los correos por los tuyos y los de tus ayudantes (en minúsculas).
+
+    // Equipo: solo estos correos (en minúsculas) usan Ventas y Puerta.
     function permitido() {
       return request.auth != null && request.auth.token.email in [
         'tucorreo@gmail.com',
         'ayudante1@gmail.com'
       ];
     }
-    match /tickets/{silla} {
-      allow read, write: if permitido();
+    function ticketRef(s) { return /databases/$(database)/documents/tickets/$(s); }
+    function sillaRef(s)  { return /databases/$(database)/documents/sillas/$(s); }
+
+    // Ocupación de sillas: pública (no tiene nombres ni teléfonos).
+    match /sillas/{s} {
+      allow read: if true;
+      allow write: if permitido();
+      // El público solo puede marcar como vendida una silla libre (o con un apartado vencido),
+      // y únicamente si en la misma operación crea su boleta.
+      allow create: if request.resource.data.keys().hasOnly(['status', 'by'])
+                    && request.resource.data.status == 'sold' && request.resource.data.by == 'web'
+                    && existsAfter(ticketRef(s));
+      allow update: if resource.data.status == 'hold' && resource.data.holdUntil < request.time.toMillis()
+                    && request.resource.data.keys().hasOnly(['status', 'by'])
+                    && request.resource.data.status == 'sold' && request.resource.data.by == 'web'
+                    && existsAfter(ticketRef(s));
+    }
+
+    // Datos de compradores: privados. El público solo puede CREAR su propia boleta, sin pagar ni ingresar.
+    match /tickets/{s} {
+      allow read, update, delete: if permitido();
+      allow create: if permitido() || (
+           !exists(ticketRef(s))
+        && request.resource.data.keys().hasOnly(['seat','sec','secName','color','level','cat','row','num','name','phone','email','pay','paid','price','code','createdAt','checkedIn','checkedAt','status','source'])
+        && request.resource.data.seat == s
+        && request.resource.data.source == 'web'
+        && request.resource.data.status == 'sold'
+        && request.resource.data.paid == false
+        && request.resource.data.checkedIn == false
+        && request.resource.data.price == (s.matches('^B.*') ? 30000 : 40000)
+        && request.resource.data.name is string && request.resource.data.name.size() > 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.code is string && request.resource.data.code.size() == 6
+        && request.resource.data.pay in ['Transferencia', 'Nequi', 'Efectivo']
+        && getAfter(sillaRef(s)).data.status == 'sold'
+      );
     }
   }
 }

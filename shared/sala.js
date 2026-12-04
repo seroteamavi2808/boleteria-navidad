@@ -5,12 +5,12 @@ import { SALA, PRECIOS } from "./config.js";
 
 // Color de cada zona: se ve en las sillas, en los títulos del mapa y en la boleta.
 export const SECS = {
-  PI: { name: "Platea Izquierda", level: 1, color: "#e5867a" },  // rojo navideño
-  PC: { name: "Platea Central",   level: 1, color: "#e9c46a" },  // dorado
-  PD: { name: "Platea Derecha",   level: 1, color: "#6cc49a" },  // verde pino
-  BI: { name: "Balcón Izquierdo", level: 2, color: "#d98cb3" },  // rosa vino
-  BC: { name: "Balcón Central",   level: 2, color: "#86bde8" },  // azul hielo
-  BD: { name: "Balcón Derecho",   level: 2, color: "#ac9ef0" }   // lila
+  PI: { name: "Platea Izquierda", level: 1, color: "#f5a77c" },  // durazno
+  PC: { name: "Platea Central",   level: 1, color: "#f2cd6b" },  // dorado
+  PD: { name: "Platea Derecha",   level: 1, color: "#7fd3a0" },  // verde pino
+  BI: { name: "Balcón Izquierdo", level: 2, color: "#f5b6c8" },  // rosa
+  BC: { name: "Balcón Central",   level: 2, color: "#9fd0f2" },  // azul hielo
+  BD: { name: "Balcón Derecho",   level: 2, color: "#c8b6f5" }   // lila
 };
 const ORDER = ["PI", "PC", "PD", "BI", "BC", "BD"];
 
@@ -42,8 +42,8 @@ function build() {
   });
   out.forEach((s) => {
     s.id = `${s.sec}-${s.row}-${s.num}`; s.level = SECS[s.sec].level; s.secName = SECS[s.sec].name; s.color = SECS[s.sec].color;
-    s.cat = s.level === 2 && s.y <= 7 ? "balcon" : "general";
-    s.price = PRECIOS[s.cat] ?? PRECIOS.general;
+    s.cat = s.level === 2 ? "balcon" : "platea";
+    s.price = PRECIOS[s.cat];
   });
   return out;
 }
@@ -116,16 +116,16 @@ export function miniMap(id, taken = {}) {
   }
   return `<svg viewBox="0 0 ${W} ${H}" class="minimap" role="img" aria-label="Ruta hasta ${seatLabel(s)}">
 <defs><radialGradient id="mmglow"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></radialGradient></defs>
-<style>.minimap .s{fill:#ebd4b2;fill-opacity:.10}.minimap .tk{fill-opacity:.28}
-.minimap .stg{fill:none;stroke:#ebd4b2;stroke-width:3;stroke-linecap:round}.minimap .stt{fill:#ebd4b2;font:700 10px Cinzel,serif;text-anchor:middle;letter-spacing:3px}
-.minimap .hint{fill:#b9b6c6;font:600 10px Montserrat,sans-serif;text-anchor:middle}
+<style>.minimap .s{fill:#ecc482;fill-opacity:.10}.minimap .tk{fill-opacity:.28}
+.minimap .stg{fill:none;stroke:#ecc482;stroke-width:3;stroke-linecap:round}.minimap .stt{fill:#ecc482;font:700 10px Cinzel,serif;text-anchor:middle;letter-spacing:3px}
+.minimap .hint{fill:#d6b8a6;font:600 10px Montserrat,sans-serif;text-anchor:middle}
 .minimap .rt{fill:none;stroke:#7fd6a5;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 6}
-.minimap .me{fill:#7fd6a5;stroke:#fff;stroke-width:2}.minimap .dr{fill:#ebd4b2;fill-opacity:.35}.minimap .dr.on{fill:#7fd6a5;fill-opacity:1}
+.minimap .me{fill:#7fd6a5;stroke:#fff;stroke-width:2}.minimap .dr{fill:#ecc482;fill-opacity:.35}.minimap .dr.on{fill:#7fd6a5;fill-opacity:1}
 .minimap .exit rect{fill:#3f9d6b}.minimap .exit.salida rect{fill:#8a8fa6;opacity:.55}
 .minimap .ing{fill:#7fd6a5;fill-opacity:.12;stroke:#7fd6a5;stroke-width:1.5}
-.minimap .drt{fill:#f3eee6;font:700 10px Montserrat,sans-serif;text-anchor:middle}.minimap .drs{fill:#b9b6c6;font:600 9px Montserrat,sans-serif;text-anchor:middle}
+.minimap .drt{fill:#f8ecdc;font:700 10px Montserrat,sans-serif;text-anchor:middle}.minimap .drs{fill:#d6b8a6;font:600 9px Montserrat,sans-serif;text-anchor:middle}
 @media (prefers-reduced-motion:no-preference){.minimap .rt{animation:mmdash 1.2s linear infinite}@keyframes mmdash{to{stroke-dashoffset:-13}}}</style>
-<text x="${W - U}" y="${1.3 * U}" class="hint" style="text-anchor:end;fill:#ebd4b2;font-weight:700">NIVEL ${s.level}</text>
+<text x="${W - U}" y="${1.3 * U}" class="hint" style="text-anchor:end;fill:#ecc482;font-weight:700">NIVEL ${s.level}</text>
 ${extra}${g}
 <path d="${d}" class="rt"/>
 <circle cx="${X(s.x) + U * .4}" cy="${Y(s.y) + U * .36}" r="${U * 1.6}" fill="url(#mmglow)"/>

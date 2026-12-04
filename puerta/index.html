@@ -24,7 +24,7 @@ video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:
 .frame{position:fixed;left:50%;top:50%;width:min(68vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24px;box-shadow:0 0 0 200vmax #0007;pointer-events:none}
 .frame::before,.frame::after{content:"";position:absolute;inset:0;border-radius:24px;border:3px solid var(--gold);clip-path:polygon(0 0,30% 0,30% 4%,4% 4%,4% 30%,0 30%,0 70%,4% 70%,4% 96%,30% 96%,30% 100%,70% 100%,70% 96%,96% 96%,96% 70%,100% 70%,100% 30%,96% 30%,96% 4%,70% 4%,70% 0,100% 0,100% 100%,0 100%)}
 .hint{position:fixed;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #000;z-index:4;padding:0 20px}
-.start{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;background:radial-gradient(700px 400px at 50% 0,#34406a,transparent 70%),var(--bg);text-align:center}
+.start{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;background:radial-gradient(700px 400px at 50% 0,#7a1622,transparent 70%),var(--bg);text-align:center}
 .start[hidden]{display:none}
 .start .btn{max-width:340px}
 .res .in{padding-top:0}
@@ -147,7 +147,7 @@ function showResult(seat, raw, justDone) {
     else { cls = "b-ok"; banner = "BOLETA VÁLIDA · PAGADA"; acts = `<button class="btn ok big" data-a="in">Registrar ingreso</button><button class="btn" data-a="next">Cancelar</button>`; }
     h = `<div class="banner ${cls}">${esc(banner)}</div>
       <p class="name">${esc(t.name)}</p>
-      <div class="secline" style="color:${(SECS[t.sec] || {}).color || "#ebd4b2"}"><span class="zdot" style="background:${(SECS[t.sec] || {}).color || "#ebd4b2"}"></span>${esc(t.secName || "")} · Nivel ${t.level || 1}</div>
+      <div class="secline" style="color:${(SECS[t.sec] || {}).color || "#ecc482"}"><span class="zdot" style="background:${(SECS[t.sec] || {}).color || "#ecc482"}"></span>${esc(t.secName || "")} · Nivel ${t.level || 1}</div>
       <div class="seatbig">Fila ${esc(t.row)} · Silla ${t.num}</div>
       <p class="meta">Código ${esc(t.code)} · ${esc(t.pay)}</p>
       ${miniMap(t.seat, takenMap())}

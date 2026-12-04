@@ -1,6 +1,6 @@
 import { SECS } from "./sala.js";
 // Dibuja la boleta (tu diseño + ubicación + QR único). Requiere lib/qrcode.js cargado antes.
-const GOLD = "#ebd4b2";
+const GOLD = "#ecc482", CREAM = "#f6e4c8";
 const img = new Image();
 const imgReady = new Promise((r) => { img.onload = r; img.onerror = r; });
 img.src = new URL("../assets/boleta.jpg", import.meta.url).href;
@@ -18,41 +18,51 @@ export function codeFromQR(s) {
 
 export async function preloadTicket() {
   await imgReady;
-  try { await Promise.all(["700 36px Montserrat", "600 17px Montserrat", "500 21px Montserrat", "700 24px Montserrat"].map((f) => document.fonts.load(f))); } catch (e) {}
+  try { await Promise.all(["700 54px Montserrat", "600 27px Montserrat", "700 21px Montserrat", "600 15px Montserrat"].map((f) => document.fonts.load(f))); } catch (e) {}
 }
 
 function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
 function fit(x, s, w) { if (x.measureText(s).width <= w) return s; while (s.length > 1 && x.measureText(s + "…").width > w) s = s.slice(0, -1); return s + "…"; }
 
 // Síncrono (llama antes a preloadTicket): así se puede copiar la imagen dentro del mismo toque.
+// Boleta de 1060 x 1638 px (proporción media carta): arte rojo arriba y tarjeta con QR y ubicación abajo.
+export const TW = 1060, TH = 1638;
 export function drawTicket(t) {
-  const c = document.createElement("canvas"); c.width = 1143; c.height = 1600;
+  const c = document.createElement("canvas"); c.width = TW; c.height = TH;
   const x = c.getContext("2d");
-  if (img.naturalWidth) x.drawImage(img, 0, 0, 1143, 1600); else { x.fillStyle = "#2c3554"; x.fillRect(0, 0, 1143, 1600); }
-  x.fillStyle = "#000"; x.fillRect(900, 1295, 215, 215);
-  x.fillStyle = "#fff"; rr(x, 898, 1288, 206, 206, 14); x.fill();
+  if (img.naturalWidth) x.drawImage(img, 0, 0, TW, TH); else { x.fillStyle = "#3a0a10"; x.fillRect(0, 0, TW, TH); }
+  const col = t.color || (SECS[t.sec] || {}).color || GOLD;
+  // tarjeta
+  const X0 = 70, Y0 = 1370, X1 = 990, Y1 = 1604;
+  x.fillStyle = "rgba(42,5,9,.9)"; rr(x, X0, Y0, X1 - X0, Y1 - Y0, 22); x.fill();
+  x.strokeStyle = col; x.lineWidth = 3; x.stroke();
+  // QR
+  const qs = 198, qx = X0 + 20, qy = Y0 + 18;
+  x.fillStyle = "#fffaf0"; rr(x, qx, qy, qs, qs, 14); x.fill();
   const q = qrcode(0, "M"); q.addData(qrText(t), "Byte"); q.make();
-  const n = q.getModuleCount(), cell = Math.floor(186 / n), ox = 898 + (206 - cell * n) / 2, oy = 1288 + (206 - cell * n) / 2;
-  x.fillStyle = "#000";
+  const n = q.getModuleCount(), cell = Math.floor((qs - 20) / n), ox = qx + (qs - cell * n) / 2, oy = qy + (qs - cell * n) / 2;
+  x.fillStyle = "#2a0509";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(ox + k * cell, oy + r * cell, cell, cell);
-  x.fillStyle = GOLD; x.textAlign = "center"; x.font = "700 24px Montserrat, sans-serif";
-  try { x.letterSpacing = "4px"; } catch (e) {}
-  x.fillText(t.code, 1001, 1532);
-  try { x.letterSpacing = "0px"; } catch (e) {}
-  x.strokeStyle = t.color || (SECS[t.sec] || {}).color || GOLD; x.lineWidth = 2.5; rr(x, 72, 1500, 800, 82, 12); x.stroke();
-  x.textAlign = "left"; x.font = "600 17px Montserrat, sans-serif";
+  // textos
+  const tx = qx + qs + 30, right = X1 - 26;
+  x.textAlign = "left";
   if (t.secName) {
-    const col = t.color || (SECS[t.sec] || {}).color || GOLD;
-    x.fillStyle = col; x.beginPath(); x.arc(104, 1521, 9, 0, Math.PI * 2); x.fill();
+    x.fillStyle = col; x.beginPath(); x.arc(tx + 10, Y0 + 40, 10, 0, Math.PI * 2); x.fill();
     x.strokeStyle = "#fff"; x.lineWidth = 2; x.stroke();
-    x.fillStyle = col; x.font = "700 18px Montserrat, sans-serif";
-    x.fillText(fit(x, t.secName.toUpperCase() + " · NIVEL " + t.level, 560), 122, 1527);
-  } else { x.fillStyle = GOLD; x.fillText("UBICACIÓN", 96, 1527); }
-  x.fillStyle = "#fff"; x.font = "700 36px Montserrat, sans-serif";
-  const main = `Fila ${t.row}  ·  Silla ${t.num}`; x.fillText(main, 96, 1567);
-  const used = 96 + x.measureText(main).width + 24;
-  x.textAlign = "right"; x.fillStyle = GOLD; x.font = "600 15px Montserrat, sans-serif"; x.fillText("A NOMBRE DE", 848, 1527);
-  x.fillStyle = "#f3eee6"; x.font = "500 21px Montserrat, sans-serif"; x.fillText(fit(x, t.name, 848 - used), 848, 1566);
+    x.font = "700 21px Montserrat, sans-serif";
+    x.fillText(fit(x, `${t.secName.toUpperCase()} · NIVEL ${t.level}`, right - tx - 30), tx + 30, Y0 + 48);
+  }
+  x.fillStyle = "#fff"; x.font = "700 54px Montserrat, sans-serif";
+  x.fillText(fit(x, `Fila ${t.row} · Silla ${t.num}`, right - tx), tx, Y0 + 118);
+  x.fillStyle = GOLD; x.font = "600 15px Montserrat, sans-serif";
+  x.fillText("A NOMBRE DE", tx, Y0 + 160);
+  x.textAlign = "right"; x.fillText("CÓDIGO", right, Y0 + 160);
+  x.font = "700 27px Montserrat, sans-serif";
+  try { x.letterSpacing = "3px"; } catch (e) {}
+  const cw = x.measureText(t.code).width; x.fillText(t.code, right, Y0 + 196);
+  try { x.letterSpacing = "0px"; } catch (e) {}
+  x.textAlign = "left"; x.fillStyle = CREAM; x.font = "600 27px Montserrat, sans-serif";
+  x.fillText(fit(x, t.name, right - tx - cw - 30), tx, Y0 + 196);
   return c;
 }
 

@@ -4,8 +4,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#1c2336",
- "theme_color": "#1c2336",
+ "background_color": "#2a0609",
+ "theme_color": "#2a0609",
  "icons": [
   {
    "src": "../assets/icon-ventas.png",

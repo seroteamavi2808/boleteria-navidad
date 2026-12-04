@@ -22,21 +22,31 @@ export const EVENTO = {
   hora: "7:00 p.m.",
   lugar: "Teatro Colegio Bethlemitas",
   direccion: "Diagonal 75D #33B-58, Laureles, Medellín",
-  indicativo: "57" // Colombia
+  indicativo: "57", // Colombia
+  inicio: "2026-12-15T19:00:00-05:00"  // para el cronómetro
 };
 
-// 3) Sala: la distribución real del Teatro Colegio Bethlemitas ya está en shared/sala.js.
-//    Aquí solo eliges precios y sillas que no se venden.
-//    "balcon" = Nivel 2, filas A a H (amarillas en el plano). "general" = todas las demás.
+// 3) Precios por nivel: Platea = Nivel 1, Balcón = Nivel 2.
+//    La distribución real del teatro está en shared/sala.js.
 export const PRECIOS = {
-  general: 40000,
-  balcon: 40000
+  platea: 40000,
+  balcon: 30000
 };
 export const SALA = {
-  bloqueadas: []   // ej: ["PC-1-1", "BC-A-5"]  (zona-fila-silla)
+  bloqueadas: [],      // sillas que no se venden, ej: ["PC-1-1", "BC-A-5"]  (zona-fila-silla)
+  maxPorCompra: 10     // máximo de boletas en una sola inscripción pública
 };
 
-// 4) Mensaje de WhatsApp (los *asteriscos* ponen negrilla en WhatsApp)
+// 4) Pagos que ve el público en la página de inscripción
+export const PAGO = {
+  whatsapp: "573206606756",            // número para dudas y comprobantes (con 57)
+  whatsappTexto: "+57 320 660 6756",
+  nequi: "320 660 6756",               // celular Nequi
+  bancolombiaTexto: "Cuenta Bancolombia (agrega aquí el tipo y número)",
+  bancolombiaQR: "../assets/qr-bancolombia.png"   // sube la imagen del QR con este nombre
+};
+
+// 5) Mensaje de WhatsApp (los *asteriscos* ponen negrilla en WhatsApp)
 export const mensaje = (nombre) =>
 `Hola ${nombre}, aquí está tu boleta para la Obra "${EVENTO.titulo}"
 
