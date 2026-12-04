@@ -269,20 +269,36 @@ function download(blob, list) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `Boletas_Hermosa_Navidad_${list[0].name.split(" ")[0]}.pdf`; document.body.appendChild(a); a.click(); a.remove();
 }
+// Abre WhatsApp con el PDF adjunto (menú de compartir del celular). En computador: descarga + abre su chat.
+async function shareWa(pdf, list) {
+  const name = `Boletas_Hermosa_Navidad_${list[0].name.split(" ")[0]}.pdf`;
+  const file = new File([pdf], name, { type: "application/pdf" });
+  const text = `Mis boletas para Una Hermosa Navidad (${list.map((x) => `${x.secName} F${x.row} S${x.num}`).join(", ")}). ${EVENTO.fecha}, ${EVENTO.hora}.`;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "Mis boletas", text }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  download(pdf, list);
+  const ph = list[0].phone.replace(/\D/g, ""), num = ph.length === 10 && ph[0] === "3" ? "57" + ph : ph;
+  window.open(`https://wa.me/${num}?text=${encodeURIComponent(text + " (adjunta aquí el PDF que se acaba de descargar)")}`, "_blank");
+  toast("Se descargó el PDF y se abrió tu chat: adjúntalo ahí.", 6000);
+}
 function showOk(list, pdf) {
   const t = list.reduce((a, x) => a + x.price, 0), p = list[0].pay;
   const msg = `Hola, soy ${list[0].name}. Reservé ${list.length} boleta${list.length > 1 ? "s" : ""} para Una Hermosa Navidad (${list.map((x) => x.code).join(", ")}). ` + (p === "Efectivo" ? "Pagaré en efectivo en la entrada." : `Adjunto el comprobante de pago por ${money(t)} (${p}).`);
   $("#okBody").innerHTML = `<h2>¡Listo, ${esc(list[0].name.split(" ")[0])}!</h2>
-    <p>Tus boletas se están descargando en un PDF. Guárdalo y presenta el QR en la entrada.</p>
+    <p>Tus boletas se descargaron en un PDF. Envíalas a tu WhatsApp para tenerlas siempre a la mano y presentar el QR en la entrada.</p>
     <div class="codes">${list.map((x) => `<div><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${x.color};margin-right:6px"></i>${esc(x.secName)} · Fila ${esc(x.row)} · Silla ${x.num}</span><b>${esc(x.code)}</b></div>`).join("")}</div>
     <p class="note">${p === "Efectivo" ? `Recuerda pagar ${money(t)} en efectivo en la entrada.` : `Total a pagar: <b>${money(t)}</b> por ${esc(p)}. Envía el comprobante por WhatsApp para confirmar tu pago.`}</p>
     <div style="display:grid;gap:8px;margin-top:12px">
-      <button class="btn pri big" id="okDl">Descargar mis boletas otra vez</button>
-      ${p === "Efectivo" ? "" : `<a class="btn" href="https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>`}
+      <button class="btn pri big" id="okWa"><img src="../assets/wa.png" alt="" width="26" height="26" style="border-radius:50%">Enviar mis boletas a mi WhatsApp</button>
+      <button class="btn" id="okDl">Descargar el PDF otra vez</button>
+      ${p === "Efectivo" ? "" : `<a class="btn" href="https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante de pago a la boletería</a>`}
       <button class="btn" id="okNew">Reservar más boletas</button>
     </div>`;
   $("#sOk").hidden = false;
   $("#okDl").onclick = () => download(pdf, list);
+  $("#okWa").onclick = () => shareWa(pdf, list);
   $("#okNew").onclick = () => { $("#sOk").hidden = true; scrollTo({ top: 0, behavior: "smooth" }); };
 }
 
