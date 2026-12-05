@@ -74,6 +74,15 @@ Para que aparezca el **QR de Bancolombia**, guarda la imagen como `assets/qr-ban
 
 Si alguien elige transferencia o Nequi, su boleta queda como **falta pago** hasta que tú, en Ventas, toques la silla y elijas **Marcar como pagado**. Si elige efectivo, en la puerta sale en naranja con el valor a cobrar.
 
+## Cortesías VIP
+
+En **Ventas → Compradores** está el recuadro **★ Cortesías VIP**:
+
+1. Toca **Reservar 300 sillas VIP**. Se apartan las 300 mejores sillas libres de la platea: filas 1 a 11 completas y el centro de la fila 12. Quedan como **Cortesía** (pagadas, $0), con un sello dorado **VIP** en la boleta.
+2. Cada una queda a nombre de "Invitado VIP 001", "Invitado VIP 002"… Para asignarla, búscala con el filtro **VIP**, tócala y elige **Asignar a un invitado**. Escribe el nombre y el celular, y después toca **Copiar boleta y abrir WhatsApp**.
+3. **Descargar PDF de cortesías** genera todas las boletas VIP en un solo archivo, por si quieres imprimirlas.
+4. En la puerta, las boletas VIP salen con la etiqueta **★ VIP · CORTESÍA**.
+
 ## La sala
 
 El mapa reproduce la distribución real del **Teatro Colegio Bethlemitas**: 1.148 sillas en total.

@@ -49,6 +49,11 @@ function build() {
 }
 export const SEATS = build();
 export const SEAT = Object.fromEntries(SEATS.map((s) => [s.id, s]));
+// Mejores sillas: de adelante hacia atrás y, en cada fila, del centro hacia los lados (Nivel 1).
+export function bestSeats(n, exclude = {}) {
+  return SEATS.filter((o) => o.level === 1 && !exclude[o.id] && !(SALA.bloqueadas || []).includes(o.id))
+    .sort((a, b) => a.y - b.y || Math.abs(a.x + .4 - 16) - Math.abs(b.x + .4 - 16)).slice(0, n);
+}
 export const isBlocked = (id) => (SALA.bloqueadas || []).includes(id);
 export const levelSeats = (lv) => SEATS.filter((s) => s.level === lv);
 export const seatLabel = (s) => `${s.secName} · Fila ${s.row} · Silla ${s.num}`;

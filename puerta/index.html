@@ -31,6 +31,7 @@ video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:
 .banner{margin:0 -18px 14px;padding:16px 18px;border-radius:22px 22px 0 0;font-weight:800;font-size:20px;letter-spacing:.02em;color:#fff}
 .b-ok{background:var(--in)}.b-warn{background:var(--pend)}.b-bad{background:var(--bad)}
 .name{font-size:22px;font-weight:700;margin:0}
+.vipchip{display:inline-block;margin-bottom:6px;padding:4px 12px;border-radius:99px;font:800 13px Montserrat;letter-spacing:.08em;color:#3a0a10;background:linear-gradient(180deg,#fbe7b5,#c98f45)}
 .secline{font:700 18px Cinzel,serif;color:var(--gold);margin-top:8px;letter-spacing:.04em}
 .zdot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 2px #fff3}
 .seatbig{font:800 clamp(34px,10vw,48px)/1.05 Montserrat,sans-serif;color:var(--gold);margin:4px 0 2px}
@@ -147,6 +148,7 @@ function showResult(seat, raw, justDone) {
     else if (!t.paid) { cls = "b-warn"; banner = `FALTA PAGO · COBRAR ${money(t.price)}`; acts = `<button class="btn ok big" data-a="payin">Cobrado · Registrar ingreso</button><button class="btn" data-a="next">Cancelar</button>`; }
     else { cls = "b-ok"; banner = "BOLETA VÁLIDA · PAGADA"; acts = `<button class="btn ok big" data-a="in">Registrar ingreso</button><button class="btn" data-a="next">Cancelar</button>`; }
     h = `<div class="banner ${cls}">${esc(banner)}</div>
+      ${t.vip ? '<div class="vipchip">★ VIP · CORTESÍA</div>' : ""}
       <p class="name">${esc(t.name)}</p>
       <div class="secline" style="color:${(SECS[t.sec] || {}).color || "#ecc482"}"><span class="zdot" style="background:${(SECS[t.sec] || {}).color || "#ecc482"}"></span>${esc(t.secName || "")} · Nivel ${t.level || 1}</div>
       <div class="seatbig">Fila ${esc(t.row)} · Silla ${t.num}</div>

@@ -70,7 +70,17 @@ async function firebaseStaff() {
       return b.commit();
     },
     update(seat, patch) { return fs.updateDoc(K(seat), patch); },
-    remove(seat) { const b = fs.writeBatch(db); b.delete(K(seat)); b.delete(S(seat)); return b.commit(); }
+    remove(seat) { const b = fs.writeBatch(db); b.delete(K(seat)); b.delete(S(seat)); return b.commit(); },
+    async sellMany(list, onProgress) {
+      for (let i = 0; i < list.length; i += 200) {
+        const b = fs.writeBatch(db);
+        for (const t of list.slice(i, i + 200)) {
+          b.set(K(t.seat), { ...t, status: "sold", source: "staff", createdBy: user?.email || "" });
+          b.set(S(t.seat), { status: "sold", by: "staff" });
+        }
+        await b.commit(); onProgress && onProgress(Math.min(list.length, i + 200));
+      }
+    }
   };
 }
 
@@ -129,7 +139,8 @@ function demoStaff() {
     async release(seat) { const d = readD(); delete d.sillas[seat]; writeD(d); },
     async sell(seat, data) { const d = readD(); d.tickets[seat] = { ...data, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[seat] = { status: "sold", by: "staff" }; writeD(d); },
     async update(seat, patch) { const d = readD(); if (d.tickets[seat]) { d.tickets[seat] = { ...d.tickets[seat], ...patch }; writeD(d); } },
-    async remove(seat) { const d = readD(); delete d.tickets[seat]; delete d.sillas[seat]; writeD(d); }
+    async remove(seat) { const d = readD(); delete d.tickets[seat]; delete d.sillas[seat]; writeD(d); },
+    async sellMany(list, onProgress) { const d = readD(); for (const t of list) { d.tickets[t.seat] = { ...t, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[t.seat] = { status: "sold", by: "staff" }; } writeD(d); onProgress && onProgress(list.length); }
   };
 }
 function demoPublic() {

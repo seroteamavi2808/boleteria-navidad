@@ -18,7 +18,7 @@ export function codeFromQR(s) {
 
 export async function preloadTicket() {
   await imgReady;
-  try { await Promise.all(["700 54px Montserrat", "600 27px Montserrat", "700 21px Montserrat", "600 15px Montserrat"].map((f) => document.fonts.load(f))); } catch (e) {}
+  try { await Promise.all(["700 30px Cinzel", "700 54px Montserrat", "600 27px Montserrat", "700 21px Montserrat", "600 15px Montserrat"].map((f) => document.fonts.load(f))); } catch (e) {}
 }
 
 function rr(x, X, Y, W, H, R) { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
@@ -63,7 +63,27 @@ export function drawTicket(t) {
   try { x.letterSpacing = "0px"; } catch (e) {}
   x.textAlign = "left"; x.fillStyle = CREAM; x.font = "600 27px Montserrat, sans-serif";
   x.fillText(fit(x, t.name, right - tx - cw - 30), tx, Y0 + 196);
+  if (t.vip) drawVip(x, X1 - 150, Y0 - 30);
   return c;
+}
+
+// Sello VIP: medallón dorado sobre el borde de la tarjeta.
+function drawVip(x, bx, by) {
+  const w = 132, h = 56;
+  const g = x.createLinearGradient(0, by, 0, by + h);
+  g.addColorStop(0, "#fbe7b5"); g.addColorStop(.55, "#e2b468"); g.addColorStop(1, "#b98236");
+  x.save();
+  x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 12; x.shadowOffsetY = 3;
+  x.fillStyle = g; rr(x, bx, by, w, h, 28); x.fill();
+  x.restore();
+  x.strokeStyle = "#fff7e0"; x.lineWidth = 2; rr(x, bx + 4, by + 4, w - 8, h - 8, 24); x.stroke();
+  x.fillStyle = "#3a0a10"; x.textAlign = "center";
+  x.font = "700 30px Cinzel, Montserrat, serif"; try { x.letterSpacing = "4px"; } catch (e) {}
+  x.fillText("VIP", bx + w / 2 + 2, by + 34); try { x.letterSpacing = "0px"; } catch (e) {}
+  x.font = "700 10px Montserrat, sans-serif"; x.fillText("CORTESÍA", bx + w / 2, by + 48);
+  // estrellitas
+  const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr2 = i % 2 ? r * .35 : r; x.lineTo(cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2); } x.closePath(); x.fill(); };
+  star(bx + 22, by + h / 2, 9); star(bx + w - 22, by + h / 2, 9);
 }
 
 // Blob PNG creado de forma síncrona (necesario para que el portapapeles funcione en iPhone).
