@@ -14,9 +14,11 @@
 body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 22% 30%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 8%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 92% 26%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 60% 18%,#fff6 50%,transparent 51%),radial-gradient(1200px 520px at 50% -10%,#8a1a26 0%,transparent 70%),#2a0609;background-attachment:fixed}
 .wrap{max-width:1280px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(3vw,14px) 110px}
 .hero{text-align:center}
-.hero .una{font:600 clamp(16px,2.4vw,22px) Cinzel,serif;letter-spacing:.5em;color:var(--gold);display:block}
-.hero h1{font:700 clamp(36px,7vw,72px)/1 Cinzel,serif;letter-spacing:.06em;margin:.05em 0;background:linear-gradient(180deg,#f8dfa8,#d9a85f);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .nav{font:700 clamp(18px,3vw,30px) Cinzel,serif;letter-spacing:.45em;color:var(--gold);display:block}
+.hero .title{margin:0;line-height:1}
+.hero .title span{display:block;font-family:Cinzel,serif;font-weight:700;background:linear-gradient(180deg,#fbe8b8,#cf9a55);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 6px #0006)}
+.hero .t1{font-size:clamp(22px,3.8vw,38px);letter-spacing:.08em;line-height:1.1}
+.hero .t1:first-child{letter-spacing:.2em}
+.hero .t2{font-size:clamp(36px,6.8vw,68px);letter-spacing:.06em;line-height:1.04;margin-top:.04em}
 .hero .verse{font:italic 600 clamp(20px,2.6vw,28px) "Cormorant Garamond",serif;color:var(--ink);margin:10px 0 4px}
 .hero .when{color:var(--mute);font-size:15px;margin:0}
 .count{display:flex;justify-content:center;gap:clamp(8px,1.6vw,16px);margin:18px 0 22px}
@@ -46,7 +48,8 @@ body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%)
 .map .door.salida{flex-direction:column;gap:2px;color:#c9a99f}.map .exit.entrada rect{fill:#2f8a5a}.map .exit.salida rect{fill:#7a5a58}
 .seat{position:absolute;width:calc(var(--s)*.86);height:calc(var(--s)*.84);padding:0;cursor:pointer;border:0;border-radius:42% 42% 24% 24%/48% 48% 22% 22%;font:700 calc(var(--s)*.36) Montserrat;color:var(--c);background:var(--t);box-shadow:inset 0 0 0 1.4px var(--b),inset 0 -3px 0 #0003}
 .seat:hover{background:var(--b);color:#2a0609}
-.seat.taken{background:#4d1a20;box-shadow:none;color:transparent;cursor:not-allowed}
+.seat.taken{background:linear-gradient(180deg,#ff3b4a,#c3121f);box-shadow:inset 0 -3px 0 #0004,0 0 0 1px #ff8a93aa;color:#fff;cursor:not-allowed;font-size:calc(var(--s)*.46)}
+.seat.taken.tiny{color:transparent}
 .seat.sel{background:#fff;color:#2a0609;box-shadow:0 0 0 2px var(--c),0 0 calc(var(--s)*.6) var(--c)}
 .seat.tiny{color:transparent}.seat.sel.tiny{color:transparent}
 @media(prefers-reduced-motion:no-preference){.seat{transition:transform .12s,background .15s}.seat:hover{transform:translateY(-2px)}}
@@ -57,7 +60,10 @@ body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%)
 .panel h2{font:700 24px/1.1 Cinzel,serif;color:var(--gold);margin:0 0 4px}
 .prices{display:flex;gap:8px;margin:10px 0 14px}
 .prices div{flex:1;border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:#2a060955}
-.prices b{display:block;font-size:20px;color:var(--gold)}.prices span{font-size:12px;color:var(--mute)}
+.prices div{text-align:center;padding:10px 12px}
+.prices .pt{display:block;font:700 20px Cinzel,serif;color:var(--ink);letter-spacing:.06em}
+.prices b{display:block;font-size:24px;color:var(--gold);margin:2px 0}
+.prices .pn{font-size:12px;color:var(--mute)}
 .sel-list{display:grid;gap:6px;margin:6px 0 10px}
 .si{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:#2a060980;border:1px solid #ecc4821f}
 .si i{width:12px;height:12px;border-radius:50%}
@@ -110,7 +116,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
 <div class="demo" id="demoBar" hidden>Modo demo: las reservas quedan solo en este navegador.</div>
 <div class="wrap">
   <header class="hero">
-    <span class="una">UNA</span><h1>HERMOSA</h1><span class="nav">NAVIDAD</span>
+    <h1 class="title"><span class="t1">UNA</span><span class="t1">HERMOSA</span><span class="t2">NAVIDAD</span></h1>
     <p class="verse">Venid y adoremos al Niño Jesús</p>
     <p class="when" id="when"></p>
   </header>
@@ -122,12 +128,12 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
         <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zIn" aria-label="Acercar">+</button></div></div>
       <div class="theatre" id="theatre"><div class="map" id="map"></div></div>
       <div class="legend" id="zones"></div>
-      <div class="legend"><span class="st"><i style="background:#fff;box-shadow:0 0 0 2px var(--gold)"></i>Tu selección</span><span class="st"><i style="background:#4d1a20"></i>Ocupada</span></div>
+      <div class="legend"><span class="st"><i style="background:#fff;box-shadow:0 0 0 2px var(--gold)"></i>Tu selección</span><span class="st"><i style="background:linear-gradient(180deg,#ff3b4a,#c3121f)"></i>Ocupada</span></div>
     </section>
 
     <aside class="card panel" id="panel">
       <h2>Tu boletería</h2>
-      <div class="prices"><div><b id="pPla"></b><span>Platea · Nivel 1</span></div><div><b id="pBal"></b><span>Balcón · Nivel 2</span></div></div>
+      <div class="prices"><div><span class="pt">Platea</span><b id="pPla"></b><span class="pn">Nivel 1</span></div><div><span class="pt">Balcón</span><b id="pBal"></b><span class="pn">Nivel 2</span></div></div>
       <div id="selBox"></div>
       <div class="total"><span>Subtotal</span><b id="total">$0</b></div>
 
@@ -204,7 +210,7 @@ function renderMap() {
   rowLabels(level).forEach((r, i) => { h += `<span class="rl" style="left:${X(-2)}px;top:${Y(i)}px">${r}</span><span class="rl" style="left:${X(lv.w + .1)}px;top:${Y(i)}px">${r}</span>`; });
   for (const o of levelSeats(level)) {
     const occ = taken[o.id] || isBlocked(o.id), st = occ && !isSel(o.id) ? "taken" : isSel(o.id) ? "sel" : "", c = TINT[o.sec];
-    h += `<button class="seat ${st}${S < 17 ? " tiny" : ""}" data-id="${o.id}" style="left:${X(o.x).toFixed(1)}px;top:${Y(o.y).toFixed(1)}px;--c:${c.c};--t:${c.t};--b:${c.b}" aria-label="${esc(seatLabel(o))}, ${st === "taken" ? "ocupada" : st === "sel" ? "seleccionada" : "libre, " + money(o.price)}" ${st === "taken" ? "disabled" : ""}>${st === "sel" ? "✓" : o.num}</button>`;
+    h += `<button class="seat ${st}${S < 17 ? " tiny" : ""}" data-id="${o.id}" style="left:${X(o.x).toFixed(1)}px;top:${Y(o.y).toFixed(1)}px;--c:${c.c};--t:${c.t};--b:${c.b}" aria-label="${esc(seatLabel(o))}, ${st === "taken" ? "ocupada" : st === "sel" ? "seleccionada" : "libre, " + money(o.price)}" ${st === "taken" ? "disabled" : ""}>${st === "sel" ? "✓" : st === "taken" ? "✕" : o.num}</button>`;
   }
   const m = $("#map"); m.style.width = W + "px"; m.style.height = H + "px"; m.style.setProperty("--s", S + "px"); m.innerHTML = h;
   $("#zones").innerHTML = lv.sections.map(([k]) => `<span><i style="background:${SECS[k].color}"></i>${esc(SECS[k].name)}</span>`).join("");
