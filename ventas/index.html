@@ -84,6 +84,11 @@ header .who button{background:none;border:0;color:var(--gold);font-size:12px;tex
 .stack{display:grid;gap:8px;margin-top:12px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.arow{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid #ecc4821f;font-size:14px}
+.arow time{color:var(--mute);font-size:12px;white-space:nowrap;grid-row:span 3}
+.arow .ac{font-weight:700}.arow .ac small{font-weight:600;color:var(--gold);margin-left:6px}
+.arow .dt{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
 .kv2{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:#2a060980;font-size:14px}
 @media(max-width:420px){.stat span{font-size:11px}}
 </style>
@@ -96,7 +101,7 @@ header .who button{background:none;border:0;color:var(--gold);font-size:12px;tex
     <div class="who"><span id="who"></span><br><button id="logout">Salir</button></div>
   </header>
   <div class="stats" id="stats"></div>
-  <div class="tabs"><button class="on" data-t="sillas">Sillas</button><button data-t="lista">Compradores</button></div>
+  <div class="tabs"><button class="on" data-t="sillas">Sillas</button><button data-t="lista">Compradores</button><button data-t="audit">Auditoría</button></div>
 
   <section id="t-sillas">
     <div class="prefill" id="prefill" hidden><span id="prefillTxt"></span><button class="btn" id="prefillX" style="min-height:38px;padding:6px 12px">Terminar</button></div>
@@ -119,8 +124,17 @@ header .who button{background:none;border:0;color:var(--gold);font-size:12px;tex
     <div class="chips" style="margin-bottom:10px"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="pend">Falta pago</button><button class="chip" data-f="in">Ya entraron</button><button class="chip" data-f="vip">VIP</button></div>
     <div class="cards" id="cards"></div>
   </section>
+
+  <section id="t-audit" hidden>
+    <p class="note">Registro de cada cambio en la boletería: quién lo hizo, cuándo y qué cambió. No se puede editar ni borrar.</p>
+    <div class="toolbar"><input class="search" id="aSearch" type="search" placeholder="Buscar silla, nombre o acción" style="flex:1 1 220px;margin:0">
+      <select id="aUser" style="flex:0 1 220px"><option value="">Todos los usuarios</option></select>
+      <button class="btn sm" id="aCsv">Descargar (CSV)</button></div>
+    <div class="cards" id="aList"></div>
+  </section>
 </div>
 
+<!-- Auditoría (dentro de .wrap no; se inserta abajo) -->
 <!-- Vender -->
 <div class="sheet" id="sSell" hidden><form class="in" id="fSell" autocomplete="off">
   <h2 id="sellTitle"></h2><div class="note" id="sellSub"></div>
@@ -292,7 +306,7 @@ addEventListener('resize', () => { const f = fitS(); if (Math.abs(f - S) > 3 && 
 /* ---- tabs ---- */
 document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  $("#t-sillas").hidden = b.dataset.t !== "sillas"; $("#t-lista").hidden = b.dataset.t !== "lista";
+  $("#t-sillas").hidden = b.dataset.t !== "sillas"; $("#t-lista").hidden = b.dataset.t !== "lista"; $("#t-audit").hidden = b.dataset.t !== "audit";
 });
 $("#search").addEventListener("input", renderList);
 document.querySelectorAll("[data-f]").forEach((c) => c.onclick = () => { filter = c.dataset.f; document.querySelectorAll("[data-f]").forEach((x) => x.classList.toggle("on", x === c)); renderList(); });
@@ -399,14 +413,35 @@ function fillDet(withImg) {
 $("#detActs").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-a]"); if (!b) return; const t = T[detSeat];
   if (b.dataset.a === "send") sendAgain(t);
-  if (b.dataset.a === "paid") { try { await store.update(detSeat, { paid: !t.paid }); } catch (err) { toast("No se pudo guardar"); } }
-  if (b.dataset.a === "del") { if (!confirmDel) { confirmDel = true; fillDet(false); return; } try { await store.remove(detSeat); $("#sDet").hidden = true; toast("Silla liberada"); } catch (err) { toast("No se pudo liberar"); } }
+  if (b.dataset.a === "paid") { try { await store.update(detSeat, { paid: !t.paid }, { name: t.name, action: t.paid ? "Marcado como pago pendiente" : "Marcado como pagado", detail: `${t.pay} · ${money(t.price)}` }); } catch (err) { toast("No se pudo guardar"); } }
+  if (b.dataset.a === "del") { if (!confirmDel) { confirmDel = true; fillDet(false); return; } try { await store.remove(detSeat, { name: t.name, detail: `${t.pay} · ${money(t.price)} · código ${t.code}` }); $("#sDet").hidden = true; toast("Silla liberada"); } catch (err) { toast("No se pudo liberar"); } }
   if (b.dataset.a === "close") $("#sDet").hidden = true;
   if (b.dataset.a === "edit") { const eb = $("#editBox"); eb.hidden = !eb.hidden; $("#eName").value = /^Invitado VIP/.test(t.name) ? "" : t.name; $("#ePhone").value = t.phone || ""; if (!eb.hidden) $("#eName").focus(); }
   if (b.dataset.a === "saveEdit") { const n = $("#eName").value.trim(), ph = $("#ePhone").value.trim(); if (!n) return toast("Escribe el nombre");
-    try { await store.update(detSeat, { name: n, phone: ph }); T[detSeat] = { ...T[detSeat], name: n, phone: ph }; fillDet(true); toast("Datos guardados. Ya puedes enviarle la boleta."); } catch (err) { toast("No se pudo guardar"); } }
+    try { await store.update(detSeat, { name: n, phone: ph }, { name: n, action: "Datos editados", detail: `Antes: ${t.name} · ${t.phone || "sin celular"} → Ahora: ${n} · ${ph || "sin celular"}` }); T[detSeat] = { ...T[detSeat], name: n, phone: ph }; fillDet(true); toast("Datos guardados. Ya puedes enviarle la boleta."); } catch (err) { toast("No se pudo guardar"); } }
 });
 document.querySelectorAll(".sheet").forEach((s) => s.addEventListener("click", (e) => { if (e.target === s && s.id !== "sSell") s.hidden = true; }));
+
+/* ---- auditoría ---- */
+let AUD = [];
+const fmtAt = (ms) => new Date(ms).toLocaleString("es-CO", { day: "2-digit", month: "short", hour: "numeric", minute: "2-digit" });
+const seatTxt = (s) => (SEAT[s] ? `${SEAT[s].secName} F${SEAT[s].row} S${SEAT[s].num}` : s);
+function renderAudit() {
+  const q = $("#aSearch").value.trim().toLowerCase(), u = $("#aUser").value;
+  const users = [...new Set(AUD.map((a) => a.by).filter(Boolean))].sort();
+  const sel = $("#aUser"), keep = sel.value;
+  sel.innerHTML = `<option value="">Todos los usuarios</option>` + users.map((x) => `<option value="${esc(x)}">${esc(x === "web" ? "Página pública (web)" : x)}</option>`).join(""); sel.value = keep;
+  let a = AUD; if (u) a = a.filter((x) => x.by === u);
+  if (q) a = a.filter((x) => [x.action, x.name, x.seat, seatTxt(x.seat), x.detail].join(" ").toLowerCase().includes(q));
+  $("#aList").innerHTML = a.length ? a.slice(0, 500).map((x) => `<div class="arow"><time>${esc(fmtAt(x.at))}</time><span class="ac">${esc(x.action)}<small>${esc(x.by === "web" ? "web" : x.by)}</small></span><span>${esc(x.seat.split(", ").map(seatTxt).join(", "))}${x.name ? " · " + esc(x.name) : ""}</span><span class="dt">${esc(x.detail)}</span></div>`).join("")
+    : `<div class="empty">${AUD.length ? "Nada coincide." : "Aún no hay movimientos registrados."}</div>`;
+}
+$("#aSearch").addEventListener("input", renderAudit); $("#aUser").addEventListener("change", renderAudit);
+$("#aCsv").onclick = () => {
+  const rows = [["Fecha", "Usuario", "Acción", "Silla(s)", "Nombre", "Detalle"]].concat(AUD.map((x) => [new Date(x.at).toLocaleString("es-CO"), x.by, x.action, x.seat, x.name, x.detail]));
+  const csv = "\ufeff" + rows.map((r) => r.map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "Auditoria_boleteria.csv"; document.body.appendChild(a); a.click(); a.remove();
+};
 
 /* ---- arranque ---- */
 $("#logout").onclick = () => store.logout();
@@ -415,6 +450,7 @@ renderAll();
 requestAnimationFrame(() => { const th = $("#theatre"); th.scrollLeft = (th.scrollWidth - th.clientWidth) / 2; });
 loginGate(store, (u) => {
   me = u.uid;
+  store.onAudit && store.onAudit((a) => { AUD = a; renderAudit(); }, () => {});
   store.onTickets((m) => { T = m; renderAll(); }, () => toast("No se pudieron cargar las ventas. Revisa la conexión.", 6000));
 });
 

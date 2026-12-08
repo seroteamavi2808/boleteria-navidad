@@ -5,8 +5,8 @@ service cloud.firestore {
     // Equipo: solo estos correos (en minúsculas) usan Ventas y Puerta.
     function permitido() {
       return request.auth != null && request.auth.token.email in [
-        'tucorreo@gmail.com',
-        'ayudante1@gmail.com'
+        'santiagomez1910@gmail.com',
+        'estefagomez008@gmail.com'
       ];
     }
     function ticketRef(s) { return /databases/$(database)/documents/tickets/$(s); }
@@ -25,6 +25,19 @@ service cloud.firestore {
                     && request.resource.data.keys().hasOnly(['status', 'by'])
                     && request.resource.data.status == 'sold' && request.resource.data.by == 'web'
                     && existsAfter(ticketRef(s));
+    }
+
+    // Auditoría: cada cambio queda registrado. Nadie puede editar ni borrar registros.
+    match /auditoria/{id} {
+      allow read: if permitido();
+      allow create: if (permitido() && request.resource.data.by == request.auth.token.email
+                        && request.resource.data.keys().hasOnly(['at','by','action','seat','name','detail']))
+                    || (request.resource.data.by == 'web' && request.resource.data.action == 'Reserva web'
+                        && request.resource.data.keys().hasOnly(['at','by','action','seat','name','detail'])
+                        && request.resource.data.seat is string && request.resource.data.seat.size() <= 200
+                        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+                        && request.resource.data.detail is string && request.resource.data.detail.size() <= 300);
+      allow update, delete: if false;
     }
 
     // Datos de compradores: privados. El público solo puede CREAR su propia boleta, sin pagar ni ingresar.

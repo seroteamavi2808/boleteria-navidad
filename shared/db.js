@@ -12,6 +12,15 @@ const activeHold = (d) => d && d.status === "hold" && d.holdUntil > Date.now();
 // Campos que puede tener una boleta creada desde la página pública (deben coincidir con firestore.rules).
 export const WEB_FIELDS = ["seat", "sec", "secName", "color", "level", "cat", "row", "num", "name", "phone", "email", "pay", "paid", "price", "code", "createdAt", "checkedIn", "checkedAt", "status", "source"];
 
+const money = (n) => "$" + Math.round(n || 0).toLocaleString("es-CO");
+function saleAudit(seat, t) {
+  return { seat, name: t.name, action: t.vip ? "Venta VIP (cortesía)" : "Venta", detail: `${t.pay} · ${money(t.price)} · ${t.paid ? "pagado" : "pago pendiente"}${t.phone ? " · " + t.phone : ""}` };
+}
+function webAudit(list) {
+  const tot = list.reduce((a, t) => a + (t.price || 0), 0);
+  return { at: Date.now(), by: "web", action: "Reserva web", seat: list.map((t) => t.seat).join(", ").slice(0, 200), name: String(list[0].name || "").slice(0, 60), detail: `${list.length} boleta(s) · ${list[0].pay} · ${money(tot)} · ${String(list[0].phone || "").slice(0, 20)}`.slice(0, 300) };
+}
+
 let fbCache = null;
 async function fb() {
   if (fbCache) return fbCache;
@@ -39,8 +48,9 @@ async function firebaseStaff() {
   const { app, fs, db, base } = await fb();
   const au = await import(base + "firebase-auth.js");
   const auth = au.getAuth(app);
-  const S = (id) => fs.doc(db, "sillas", id), K = (id) => fs.doc(db, "tickets", id);
+  const S = (id) => fs.doc(db, "sillas", id), K = (id) => fs.doc(db, "tickets", id), A = () => fs.doc(fs.collection(db, "auditoria"));
   let user = null;
+  const entry = (e) => ({ at: Date.now(), by: user?.email || "", action: e.action || "", seat: e.seat || "", name: e.name || "", detail: e.detail || "" });
   return {
     demo: false,
     onUser(cb) { return au.onAuthStateChanged(auth, (u) => { user = u; cb(u ? { email: u.email, uid: u.uid } : null); }); },
@@ -63,15 +73,20 @@ async function firebaseStaff() {
       });
     },
     release(seat) { return fs.deleteDoc(S(seat)); },
-    sell(seat, data) {
+    sell(seat, data, audit) {
       const b = fs.writeBatch(db);
       b.set(K(seat), { ...data, status: "sold", source: "staff", createdBy: user?.email || "" });
       b.set(S(seat), { status: "sold", by: "staff" });
+      b.set(A(), entry(audit || saleAudit(seat, data)));
       return b.commit();
     },
-    update(seat, patch) { return fs.updateDoc(K(seat), patch); },
-    remove(seat) { const b = fs.writeBatch(db); b.delete(K(seat)); b.delete(S(seat)); return b.commit(); },
+    update(seat, patch, audit) { const b = fs.writeBatch(db); b.update(K(seat), patch); b.set(A(), entry({ seat, ...(audit || { action: "Modificación", detail: JSON.stringify(patch) }) })); return b.commit(); },
+    remove(seat, audit) { const b = fs.writeBatch(db); b.delete(K(seat)); b.delete(S(seat)); b.set(A(), entry({ seat, action: "Silla liberada (venta anulada)", ...(audit || {}) })); return b.commit(); },
+    onAudit(cb, err) {
+      return fs.onSnapshot(fs.query(fs.collection(db, "auditoria"), fs.orderBy("at", "desc"), fs.limit(2000)), (s) => { const a = []; s.forEach((d) => a.push({ id: d.id, ...d.data() })); cb(a); }, err);
+    },
     async sellMany(list, onProgress) {
+      await fs.setDoc(A(), entry({ seat: `${list.length} sillas`, action: "Reserva VIP en bloque", name: "", detail: list.map((t) => t.seat).join(", ").slice(0, 280) }));
       for (let i = 0; i < list.length; i += 200) {
         const b = fs.writeBatch(db);
         for (const t of list.slice(i, i + 200)) {
@@ -89,7 +104,7 @@ export async function createPublicStore() { return DEMO ? demoPublic() : firebas
 
 async function firebasePublic() {
   const { fs, db } = await fb();
-  const S = (id) => fs.doc(db, "sillas", id), K = (id) => fs.doc(db, "tickets", id);
+  const S = (id) => fs.doc(db, "sillas", id), K = (id) => fs.doc(db, "tickets", id), A = () => fs.doc(fs.collection(db, "auditoria"));
   return {
     demo: false,
     onSeats(cb, err) {
@@ -107,6 +122,7 @@ async function firebasePublic() {
           tx.set(K(t.seat), clean);
           tx.set(S(t.seat), { status: "sold", by: "web" });
         }
+        tx.set(A(), webAudit(list));
         return true;
       });
     }
@@ -116,7 +132,7 @@ async function firebasePublic() {
 /* ================= Modo demo (solo este navegador) ================= */
 const KEY = "hn_demo_v2";
 const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("hn_demo") : null;
-const readD = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { sillas: {}, tickets: {} }; } catch (e) { return { sillas: {}, tickets: {} }; } };
+const readD = () => { let d; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} d = d || {}; d.sillas = d.sillas || {}; d.tickets = d.tickets || {}; d.audit = d.audit || []; return d; };
 let demoListeners = [];
 const emitD = () => { const d = readD(); demoListeners.forEach((f) => f(d)); };
 const writeD = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} emitD(); bc && bc.postMessage(1); };
@@ -126,6 +142,7 @@ function onD(f) { demoListeners.push(f); setTimeout(() => f(readD()), 0); return
 
 function demoStaff() {
   const me = "demo";
+  const log = (d, e) => d.audit.unshift({ id: String(Date.now()) + Math.random(), at: Date.now(), by: "modo demo", action: e.action || "", seat: e.seat || "", name: e.name || "", detail: e.detail || "" });
   return {
     demo: true,
     onUser(cb) { setTimeout(() => cb({ email: "modo demo", uid: me }), 0); return () => {}; },
@@ -137,10 +154,11 @@ function demoStaff() {
       d.sillas[seat] = { status: "hold", holder: me, holdUntil: Date.now() + HOLD_MS, by: "staff" }; writeD(d); return true;
     },
     async release(seat) { const d = readD(); delete d.sillas[seat]; writeD(d); },
-    async sell(seat, data) { const d = readD(); d.tickets[seat] = { ...data, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[seat] = { status: "sold", by: "staff" }; writeD(d); },
-    async update(seat, patch) { const d = readD(); if (d.tickets[seat]) { d.tickets[seat] = { ...d.tickets[seat], ...patch }; writeD(d); } },
-    async remove(seat) { const d = readD(); delete d.tickets[seat]; delete d.sillas[seat]; writeD(d); },
-    async sellMany(list, onProgress) { const d = readD(); for (const t of list) { d.tickets[t.seat] = { ...t, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[t.seat] = { status: "sold", by: "staff" }; } writeD(d); onProgress && onProgress(list.length); }
+    async sell(seat, data, audit) { const d = readD(); d.tickets[seat] = { ...data, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[seat] = { status: "sold", by: "staff" }; log(d, audit || saleAudit(seat, data)); writeD(d); },
+    async update(seat, patch, audit) { const d = readD(); if (d.tickets[seat]) { d.tickets[seat] = { ...d.tickets[seat], ...patch }; log(d, { seat, ...(audit || { action: "Modificación", detail: JSON.stringify(patch) }) }); writeD(d); } },
+    async remove(seat, audit) { const d = readD(); delete d.tickets[seat]; delete d.sillas[seat]; log(d, { seat, action: "Silla liberada (venta anulada)", ...(audit || {}) }); writeD(d); },
+    onAudit(cb) { return onD((d) => cb(d.audit)); },
+    async sellMany(list, onProgress) { const d = readD(); log(d, { seat: `${list.length} sillas`, action: "Reserva VIP en bloque", detail: list.map((t) => t.seat).join(", ").slice(0, 280) }); for (const t of list) { d.tickets[t.seat] = { ...t, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[t.seat] = { status: "sold", by: "staff" }; } writeD(d); onProgress && onProgress(list.length); }
   };
 }
 function demoPublic() {
@@ -152,6 +170,7 @@ function demoPublic() {
       const taken = list.filter((t) => { const s = d.sillas[t.seat]; return d.tickets[t.seat] || (s && (s.status === "sold" || activeHold(s))); }).map((t) => t.seat);
       if (taken.length) throw { taken };
       for (const t of list) { d.tickets[t.seat] = Object.fromEntries(WEB_FIELDS.map((f) => [f, t[f] ?? null])); d.sillas[t.seat] = { status: "sold", by: "web" }; }
+      d.audit.unshift({ id: String(Date.now()), ...webAudit(list) });
       writeD(d); return true;
     }
   };

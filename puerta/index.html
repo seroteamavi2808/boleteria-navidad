@@ -164,9 +164,9 @@ $("#resBody").addEventListener("click", async (e) => {
   if (a === "next") return resume();
   b.disabled = true;
   try {
-    if (a === "in") { await store.update(id, { checkedIn: true, checkedAt: Date.now(), checkedBy: me }); }
-    if (a === "payin") { await store.update(id, { checkedIn: true, checkedAt: Date.now(), checkedBy: me, paid: true }); }
-    if (a === "undo") { await store.update(id, { checkedIn: false, checkedAt: null }); lastCode = ""; }
+    if (a === "in") { await store.update(id, { checkedIn: true, checkedAt: Date.now(), checkedBy: me }, { name: T[id].name, action: "Ingreso registrado", detail: "Puerta" }); }
+    if (a === "payin") { await store.update(id, { checkedIn: true, checkedAt: Date.now(), checkedBy: me, paid: true }, { name: T[id].name, action: "Cobrado en puerta e ingreso", detail: `${money(T[id].price)} · ${T[id].pay}` }); }
+    if (a === "undo") { await store.update(id, { checkedIn: false, checkedAt: null }, { name: T[id].name, action: "Ingreso deshecho", detail: "Puerta" }); lastCode = ""; }
     T[id] = { ...T[id], ...(a === "undo" ? { checkedIn: false, checkedAt: null } : { checkedIn: true, checkedAt: Date.now(), ...(a === "payin" ? { paid: true } : {}) }) };
     if (a !== "undo") beep(true);
     showResult(id, "", a !== "undo"); renderCount();
