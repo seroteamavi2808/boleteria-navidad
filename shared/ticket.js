@@ -33,7 +33,7 @@ export function drawTicket(t) {
   if (img.naturalWidth) x.drawImage(img, 0, 0, TW, TH); else { x.fillStyle = "#3a0a10"; x.fillRect(0, 0, TW, TH); }
   const col = t.color || (SECS[t.sec] || {}).color || GOLD;
   // tarjeta
-  const X0 = 70, Y0 = 1370, X1 = 990, Y1 = 1604;
+  const X0 = 70, Y0 = 1326, X1 = 990, Y1 = 1560;
   x.fillStyle = "rgba(42,5,9,.9)"; rr(x, X0, Y0, X1 - X0, Y1 - Y0, 22); x.fill();
   x.strokeStyle = col; x.lineWidth = 3; x.stroke();
   // QR

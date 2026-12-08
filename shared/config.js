@@ -39,8 +39,10 @@ export const SALA = {
 
 // 4) Pagos que ve el público en la página de inscripción
 export const PAGO = {
-  whatsapp: "573206606756",            // número para dudas y comprobantes (con 57)
+  whatsapp: "573206606756",            // WhatsApp para recibir COMPROBANTES de pago (con 57)
   whatsappTexto: "+57 320 660 6756",
+  atencion: "573052591027",            // WhatsApp de ATENCIÓN AL CLIENTE (dudas, información)
+  atencionTexto: "+57 305 259 1027",
   nequi: "320 660 6756",               // celular Nequi
   bancolombiaTexto: "Ahorros Bancolombia 91231411475",
   bancolombiaCuenta: "91231411475",

@@ -76,7 +76,11 @@ Si alguien elige transferencia o Nequi, su boleta queda como **falta pago** hast
 
 ## Cortesías VIP
 
-En **Ventas → Compradores** está el recuadro **★ Cortesías VIP**:
+Todo lo VIP se hace en **Ventas**, que es privada y pide inicio de sesión. La página pública no muestra nada de esto: allí esas sillas solo aparecen ocupadas.
+
+**Una por una (con el nombre de cada invitado):** en **Sillas**, activa **★ Modo VIP**. Se resaltan en dorado los 300 mejores puestos libres. Toca uno, escribe el nombre y el celular del invitado y guarda: la boleta sale como cortesía, con sello VIP, y se abre WhatsApp para enviarla. Fuera del modo VIP también puedes marcar la casilla **★ Boleta VIP (cortesía)** en cualquier venta.
+
+**Todas de una vez:** en **Ventas → Compradores** está el recuadro **★ Cortesías VIP**:
 
 1. Toca **Reservar 300 sillas VIP**. Se apartan las 300 mejores sillas libres de la platea: filas 1 a 11 completas y el centro de la fila 12. Quedan como **Cortesía** (pagadas, $0), con un sello dorado **VIP** en la boleta.
 2. Cada una queda a nombre de "Invitado VIP 001", "Invitado VIP 002"… Para asignarla, búscala con el filtro **VIP**, tócala y elige **Asignar a un invitado**. Escribe el nombre y el celular, y después toca **Copiar boleta y abrir WhatsApp**.

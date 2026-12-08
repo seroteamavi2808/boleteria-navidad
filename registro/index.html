@@ -19,7 +19,7 @@ body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%)
 .hero .t1{font-size:clamp(22px,3.8vw,38px);letter-spacing:.08em;line-height:1.1}
 .hero .t1:first-child{letter-spacing:.2em}
 .hero .t2{font-size:clamp(36px,6.8vw,68px);letter-spacing:.06em;line-height:1.04;margin-top:.04em}
-.hero .verse{font:italic 600 clamp(20px,2.6vw,28px) "Cormorant Garamond",serif;color:var(--ink);margin:10px 0 4px}
+.hero .verse{font:italic 600 clamp(19px,2.4vw,26px)/1.3 "Cormorant Garamond",serif;color:var(--ink);margin:12px auto 6px;max-width:720px;text-wrap:balance}
 .hero .when{color:var(--mute);font-size:15px;margin:0}
 .count{display:flex;justify-content:center;gap:clamp(8px,1.6vw,16px);margin:18px 0 22px}
 .count div{min-width:clamp(66px,9vw,96px);padding:10px 8px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,#4a0e15,#33080d);text-align:center;box-shadow:0 10px 30px #0005}
@@ -117,7 +117,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
 <div class="wrap">
   <header class="hero">
     <h1 class="title"><span class="t1">UNA</span><span class="t1">HERMOSA</span><span class="t2">NAVIDAD</span></h1>
-    <p class="verse">Venid y adoremos al Niño Jesús</p>
+    <p class="verse">Prepara tu corazón para que en ti nazca el Divino Niño<br>y te llene de amor, paz y alegría</p>
     <p class="when" id="when"></p>
   </header>
   <div class="count" id="count" aria-live="polite"></div>
@@ -187,8 +187,8 @@ function tick() {
   c.innerHTML = [[d, d === 1 ? "día" : "días"], [h, "horas"], [m, "minutos"], [s, "segundos"]].map(([v, l]) => `<div><b>${String(v).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
 }
 tick(); setInterval(tick, 1000);
-$("#waHelp").href = `https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent("Hola, tengo una pregunta sobre las boletas de Una Hermosa Navidad.")}`;
-$("#waHelp").textContent = `¿Dudas? WhatsApp ${PAGO.whatsappTexto}`;
+$("#waHelp").href = `https://wa.me/${PAGO.atencion}?text=${encodeURIComponent("Hola, tengo una pregunta sobre las boletas de Una Hermosa Navidad.")}`;
+$("#waHelp").textContent = `Atención al cliente · WhatsApp ${PAGO.atencionTexto}`;
 
 /* ---- mapa ---- */
 const PAD = 2.3;
@@ -348,7 +348,7 @@ function showOk(list, pdf) {
     box.innerHTML = `<div class="thanks">
       <div class="star">✦</div>
       <h2>¡Gracias por tu compra!</h2>
-      <p class="verse2">Venid y adoremos al Niño Jesús</p>
+      <p class="verse2">Prepara tu corazón para que en ti nazca el Divino Niño y te llene de amor, paz y alegría</p>
       <p>Te esperamos el <b>${esc(EVENTO.fecha)}</b> a las <b>${esc(EVENTO.hora)}</b> en el <b>${esc(EVENTO.lugar)}</b>.<br><span class="note">${esc(EVENTO.direccion)}</span></p>
       <div class="remind">${p === "Efectivo"
         ? `Recuerda pagar <b>${money(t)}</b> en efectivo en la entrada, antes de ingresar.`
