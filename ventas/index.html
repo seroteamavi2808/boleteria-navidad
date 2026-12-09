@@ -105,14 +105,14 @@ header .who button{background:none;border:0;color:var(--gold);font-size:12px;tex
 
   <section id="t-sillas">
     <div class="prefill" id="prefill" hidden><span id="prefillTxt"></span><button class="btn" id="prefillX" style="min-height:38px;padding:6px 12px">Terminar</button></div>
-    <label class="vipmode"><input type="checkbox" id="vipMode"> <span><b>★ Modo VIP</b> · resalta los 300 mejores puestos libres y las ventas salen como cortesía VIP</span></label>
+    <label class="vipmode"><input type="checkbox" id="vipMode"> <span><b>★ Modo Reservado</b> · resalta los 300 mejores puestos libres y las ventas salen como Reservado</span></label>
     <div class="lvbar"><div class="lvtabs"><button class="on" data-l="1">Nivel 1<span class="lvs"> · Platea</span></button><button data-l="2">Nivel 2<span class="lvs"> · Balcón</span></button></div>
       <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zIn" aria-label="Acercar">+</button></div></div>
     <div class="theatre" id="theatre"><div class="map" id="map"></div></div>
     <div class="zones" id="zones"></div>
     <div class="legend">
       <span><i style="background:#5c2a2f;box-shadow:none"></i>Vendida</span><span><i style="background:var(--pend);box-shadow:none"></i>Falta pago</span>
-      <span><i style="background:#5c2a2f;box-shadow:none;color:#7fd6a5;font-size:10px;text-align:center;line-height:13px">✓</i>Ya entró</span><span><i style="background:var(--hold);box-shadow:none"></i>Otro la está vendiendo</span><span><i style="background:#d9a85f;box-shadow:none"></i>VIP</span>
+      <span><i style="background:#5c2a2f;box-shadow:none;color:#7fd6a5;font-size:10px;text-align:center;line-height:13px">✓</i>Ya entró</span><span><i style="background:var(--hold);box-shadow:none"></i>Otro la está vendiendo</span><span><i style="background:#d9a85f;box-shadow:none"></i>Reservada</span>
     </div>
 
     <p class="note" style="text-align:center">Toca una silla libre para venderla. Toca una vendida para ver o reenviar la boleta.</p>
@@ -121,7 +121,7 @@ header .who button{background:none;border:0;color:var(--gold);font-size:12px;tex
   <section id="t-lista" hidden>
     <div class="vipbox" id="vipBox"></div>
     <input class="search" id="search" type="search" placeholder="Buscar nombre, celular, código o zona">
-    <div class="chips" style="margin-bottom:10px"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="pend">Falta pago</button><button class="chip" data-f="in">Ya entraron</button><button class="chip" data-f="vip">VIP</button></div>
+    <div class="chips" style="margin-bottom:10px"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="pend">Falta pago</button><button class="chip" data-f="in">Ya entraron</button><button class="chip" data-f="vip">Reservadas</button></div>
     <div class="cards" id="cards"></div>
   </section>
 
@@ -141,9 +141,9 @@ header .who button{background:none;border:0;color:var(--gold);font-size:12px;tex
   <label for="fName">Nombre del comprador</label><input id="fName" required maxlength="50" enterkeyhint="next">
   <label for="fPhone">Celular (WhatsApp)</label><input id="fPhone" inputmode="tel" maxlength="20" placeholder="300 123 4567" enterkeyhint="done">
   <label>Medio de pago</label>
-  <div class="chips" id="fPay"><button type="button" class="chip on">Nequi</button><button type="button" class="chip">Daviplata</button><button type="button" class="chip">Efectivo</button><button type="button" class="chip">Transferencia</button><button type="button" class="chip">Cortesía</button></div>
+  <div class="chips" id="fPay"><button type="button" class="chip on">Nequi</button><button type="button" class="chip">Daviplata</button><button type="button" class="chip">Efectivo</button><button type="button" class="chip">Transferencia</button><button type="button" class="chip">Reservado</button></div>
   <label style="display:flex;gap:10px;align-items:center;margin-top:14px"><input type="checkbox" id="fPaid" checked style="width:24px;min-height:24px"> Ya pagó</label>
-  <label class="vipchk"><input type="checkbox" id="fVip" style="width:24px;min-height:24px"> <span><b>★ Boleta VIP (cortesía)</b><br><small>Sin costo, con sello VIP en la boleta</small></span></label>
+  <label class="vipchk"><input type="checkbox" id="fVip" style="width:24px;min-height:24px"> <span><b>★ Boleta Reservada</b><br><small>Sin costo, con sello "Reservado" en la boleta</small></span></label>
   <div class="stack"><button class="btn pri big" id="fSave" type="submit">Guardar y enviar por WhatsApp</button><button class="btn" type="button" id="fCancel">Cancelar</button></div>
 </form></div>
 
@@ -248,17 +248,17 @@ function renderList() {
   if (filter === "in") s = s.filter((t) => t.checkedIn);
   if (filter === "vip") s = s.filter((t) => t.vip);
   if (q) s = s.filter((t) => [t.name, t.phone, t.code, t.secName, "fila " + t.row, "silla " + t.num].join(" ").toLowerCase().includes(q));
-  $("#cards").innerHTML = s.length ? s.map((t) => { const st = state(t.seat); return `<button class="card" data-id="${esc(t.seat)}"><b class="seatn">${esc(t.row)}-${t.num}</b><span class="nm">${t.vip ? '<span class="vtag">VIP</span> ' : ""}${esc(t.name)}${t.source === "web" ? ' <small style="color:var(--gold);font-weight:600">· web</small>' : ""}</span><span class="tag t-${st}">${stName[st]}</span><span class="sub"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${(SECS[t.sec] || {}).color || "#ecc482"};margin-right:5px"></i>${esc(t.secName || "")} · ${esc(t.phone || "sin celular")} · ${esc(t.pay)} · ${esc(t.code)}</span></button>`; }).join("")
+  $("#cards").innerHTML = s.length ? s.map((t) => { const st = state(t.seat); return `<button class="card" data-id="${esc(t.seat)}"><b class="seatn">${esc(t.row)}-${t.num}</b><span class="nm">${t.vip ? '<span class="vtag">RESERVADO</span> ' : ""}${esc(t.name)}${t.source === "web" ? ' <small style="color:var(--gold);font-weight:600">· web</small>' : ""}</span><span class="tag t-${st}">${stName[st]}</span><span class="sub"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${(SECS[t.sec] || {}).color || "#ecc482"};margin-right:5px"></i>${esc(t.secName || "")} · ${esc(t.phone || "sin celular")} · ${esc(t.vip ? "Reservado" : t.pay)} · ${esc(t.code)}</span></button>`; }).join("")
     : `<div class="empty">${sold().length ? "Nada coincide con la búsqueda." : "Aún no hay boletas vendidas."}</div>`;
 }
 const VIP_N = 300;
 function renderVip() {
-  const v = sold().filter((t) => t.vip), un = v.filter((t) => /^Invitado VIP/.test(t.name)).length;
+  const v = sold().filter((t) => t.vip), un = v.filter((t) => /^Invitado reservado/.test(t.name)).length;
   $("#vipBox").innerHTML = v.length
-    ? `<h3>★ Cortesías VIP</h3><p>${v.length} sillas VIP reservadas · ${un} sin asignar a un invitado. Toca una en la lista (filtro VIP) para ponerle nombre y enviarla.</p>
-       <div class="acts"><button class="btn sm" id="vipPdf">Descargar PDF de cortesías</button><button class="btn sm" id="vipFilter">Ver solo VIP</button></div>`
-    : `<h3>★ Cortesías VIP</h3><p>Reserva de una vez las ${VIP_N} mejores sillas (adelante y al centro de la platea) como cortesía, con sello VIP en la boleta.</p>
-       <div class="acts"><button class="btn pri sm" id="vipOpen">Reservar ${VIP_N} sillas VIP</button></div>`;
+    ? `<h3>★ Sillas reservadas</h3><p>${v.length} sillas reservadas · ${un} sin asignar a un invitado. Toca una en la lista (filtro Reservadas) para ponerle nombre y enviarla.</p>
+       <div class="acts"><button class="btn sm" id="vipPdf">Descargar PDF de reservadas</button><button class="btn sm" id="vipFilter">Ver solo reservadas</button></div>`
+    : `<h3>★ Sillas reservadas</h3><p>Aparta de una vez las ${VIP_N} mejores sillas (adelante y al centro de la platea), sin costo y con sello "Reservado" en la boleta.</p>
+       <div class="acts"><button class="btn pri sm" id="vipOpen">Reservar ${VIP_N} sillas</button></div>`;
 }
 $("#vipBox").addEventListener("click", (e) => {
   const id = e.target.id;
@@ -271,11 +271,11 @@ function openVip() {
   const list = bestSeats(VIP_N, occupied);
   const bySec = {}; list.forEach((o) => { (bySec[o.secName] = bySec[o.secName] || []).push(o); });
   const rows = Object.entries(bySec).map(([k, a]) => { const r = [...new Set(a.map((o) => +o.row))]; return `<div class="kv2"><span><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${a[0].color};margin-right:6px"></i>${esc(k)}</span><b>${a.length} sillas · filas ${Math.min(...r)}–${Math.max(...r)}</b></div>`; }).join("");
-  $("#vipBody").innerHTML = `<h2>★ Reservar ${list.length} sillas VIP</h2>
-    <p class="note">Las mejores sillas libres de la platea, de adelante hacia atrás y del centro a los lados. Quedan como <b>Cortesía</b> (pagadas, $0), a nombre de "Invitado VIP" para que después les pongas el nombre de cada invitado.</p>
+  $("#vipBody").innerHTML = `<h2>★ Reservar ${list.length} sillas</h2>
+    <p class="note">Las mejores sillas libres de la platea, de adelante hacia atrás y del centro a los lados. Quedan como <b>Reservado</b> (sin costo), a nombre de "Invitado reservado" para que después les pongas el nombre de cada invitado.</p>
     <div style="display:grid;gap:6px;margin:12px 0">${rows}</div>
     ${list.length < VIP_N ? `<p class="note" style="color:#f2c27c">Solo hay ${list.length} sillas libres en la platea.</p>` : ""}
-    <div class="stack"><button class="btn pri big" id="vipGo">Confirmar reserva VIP</button><button class="btn" id="vipX">Cancelar</button></div>
+    <div class="stack"><button class="btn pri big" id="vipGo">Confirmar reserva</button><button class="btn" id="vipX">Cancelar</button></div>
     <p class="note" id="vipMsg"></p>`;
   $("#sVip").hidden = false;
   $("#vipX").onclick = () => ($("#sVip").hidden = true);
@@ -284,20 +284,20 @@ function openVip() {
     const used = new Set(Object.values(T).map((x) => x.code).filter(Boolean));
     const tks = list.map((o, i) => { const code = genCode(used); used.add(code);
       return { seat: o.id, sec: o.sec, secName: o.secName, color: o.color, level: o.level, cat: o.cat, row: o.row, num: o.num,
-        name: `Invitado VIP ${String(i + 1).padStart(3, "0")}`, phone: "", pay: "Cortesía", paid: true, price: 0, code, createdAt: Date.now(), checkedIn: false, checkedAt: null, vip: true }; });
-    try { await store.sellMany(tks, (n) => ($("#vipMsg").textContent = `Guardando… ${n} de ${tks.length}`)); $("#sVip").hidden = true; toast(`${tks.length} sillas VIP reservadas`); }
+        name: `Invitado reservado ${String(i + 1).padStart(3, "0")}`, phone: "", pay: "Reservado", paid: true, price: 0, code, createdAt: Date.now(), checkedIn: false, checkedAt: null, vip: true }; });
+    try { await store.sellMany(tks, (n) => ($("#vipMsg").textContent = `Guardando… ${n} de ${tks.length}`)); $("#sVip").hidden = true; toast(`${tks.length} sillas reservadas`); }
     catch (err) { $("#vipMsg").textContent = "No se pudo completar. Revisa la conexión e intenta de nuevo (las sillas ya guardadas se conservan)."; $("#vipGo").disabled = false; }
   };
 }
 async function vipPdf() {
   const v = sold().filter((t) => t.vip).sort((a, b) => sortSeats(a.seat, b.seat));
   if (!v.length || !window.jspdf) return;
-  toast(`Preparando ${v.length} boletas VIP…`, 8000);
+  toast(`Preparando ${v.length} boletas reservadas…`, 8000);
   await preloadTicket();
   const doc = new jspdf.jsPDF({ unit: "pt", format: [396, 612] });
   const sm = document.createElement("canvas"); sm.width = 700; sm.height = Math.round(700 * 1638 / 1060); const sx = sm.getContext("2d");
   v.forEach((t, i) => { if (i) doc.addPage([396, 612]); sx.drawImage(drawTicket(t), 0, 0, sm.width, sm.height); doc.addImage(sm.toDataURL("image/jpeg", .78), "JPEG", 0, 0, 396, 612); });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(doc.output("blob")); a.download = `Cortesias_VIP_${v.length}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(doc.output("blob")); a.download = `Boletas_reservadas_${v.length}.pdf`; document.body.appendChild(a); a.click(); a.remove();
 }
 function renderAll() { renderMap(); renderStats(); renderList(); renderVip(); if (detSeat && !$("#sDet").hidden) fillDet(false); }
 setInterval(renderMap, 30000);
@@ -327,10 +327,9 @@ $("#map").addEventListener("click", async (e) => {
 });
 document.querySelectorAll("#fPay .chip").forEach((c) => c.onclick = () => {
   pay = c.textContent; document.querySelectorAll("#fPay .chip").forEach((x) => x.classList.toggle("on", x === c));
-  if (pay === "Cortesía") $("#fPaid").checked = true;
-  if (pay !== "Cortesía") $("#fVip").checked = false;
+  if (pay === "Reservado") { $("#fPaid").checked = true; $("#fVip").checked = true; }
 });
-$("#fVip").onchange = () => { if ($("#fVip").checked) { pay = "Cortesía"; $("#fPaid").checked = true; document.querySelectorAll("#fPay .chip").forEach((x) => x.classList.toggle("on", x.textContent === "Cortesía")); } };
+$("#fVip").onchange = () => { if ($("#fVip").checked) { $("#fPaid").checked = true; pay = "Reservado"; document.querySelectorAll("#fPay .chip").forEach((x) => x.classList.toggle("on", x.textContent === "Reservado")); } };
 function openSell(id) {
   cur = id; const o = SEAT[id];
   $("#sellTitle").textContent = `Fila ${o.row} · Silla ${o.num}`;
@@ -353,9 +352,9 @@ $("#fSell").addEventListener("submit", (e) => {
   const name = $("#fName").value.trim(); if (!name || !cur) return;
   const o = SEAT[cur];
   const t = { seat: cur, sec: o.sec, secName: o.secName, color: o.color, level: o.level, cat: o.cat, row: o.row, num: o.num, name, phone: $("#fPhone").value.trim(), pay, paid: $("#fPaid").checked,
-    price: pay === "Cortesía" ? 0 : o.price, code: genCode(new Set(Object.values(T).map((x) => x.code).filter(Boolean))),
+    price: pay === "Reservado" ? 0 : o.price, code: genCode(new Set(Object.values(T).map((x) => x.code).filter(Boolean))),
     createdAt: Date.now(), checkedIn: false, checkedAt: null };
-  if ($("#fVip").checked) Object.assign(t, { vip: true, pay: "Cortesía", paid: true, price: 0 });
+  if ($("#fVip").checked) Object.assign(t, { vip: true, pay: "Reservado", paid: true, price: 0 });
   let blob = null;
   try { blob = canvasToBlobSync(drawTicket(t)); } catch (err) {}
   const copied = blob ? copyImage(blob).then(() => true, () => false) : Promise.resolve(false);
@@ -400,7 +399,7 @@ function fillDet(withImg) {
   const t = T[detSeat]; if (!t || t.status !== "sold") { $("#sDet").hidden = true; return; }
   const st = state(detSeat);
   $("#detTitle").textContent = `Fila ${t.row} · Silla ${t.num}`;
-  $("#detKv").innerHTML = [...(t.vip ? [["Tipo", "★ VIP · Cortesía"]] : []), ["Zona", `${t.secName} · Nivel ${t.level}`], ["Nombre", t.name], ["Celular", t.phone || "—"], ["Pago", `${t.pay} · ${t.paid ? "pagado" : "pendiente"}`], ["Valor", money(t.price)], ["Código", t.code],
+  $("#detKv").innerHTML = [...(t.vip ? [["Tipo", "★ Reservado"]] : []), ["Zona", `${t.secName} · Nivel ${t.level}`], ["Nombre", t.name], ["Celular", t.phone || "—"], ["Pago", `${t.vip ? "Reservado" : t.pay} · ${t.paid ? "pagado" : "pendiente"}`], ["Valor", money(t.price)], ["Código", t.code],
     ["Estado", stName[st] + (t.checkedAt ? " a las " + hhmm(t.checkedAt) : "")]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
   $("#detActs").innerHTML = `<button class="btn pri big" data-a="send">${t.phone ? "Copiar boleta y abrir WhatsApp" : "Copiar boleta"}</button>
     <button class="btn" data-a="edit">${t.vip ? "Asignar a un invitado (nombre y celular)" : "Editar nombre y celular"}</button>
@@ -416,7 +415,7 @@ $("#detActs").addEventListener("click", async (e) => {
   if (b.dataset.a === "paid") { try { await store.update(detSeat, { paid: !t.paid }, { name: t.name, action: t.paid ? "Marcado como pago pendiente" : "Marcado como pagado", detail: `${t.pay} · ${money(t.price)}` }); } catch (err) { toast("No se pudo guardar"); } }
   if (b.dataset.a === "del") { if (!confirmDel) { confirmDel = true; fillDet(false); return; } try { await store.remove(detSeat, { name: t.name, detail: `${t.pay} · ${money(t.price)} · código ${t.code}` }); $("#sDet").hidden = true; toast("Silla liberada"); } catch (err) { toast("No se pudo liberar"); } }
   if (b.dataset.a === "close") $("#sDet").hidden = true;
-  if (b.dataset.a === "edit") { const eb = $("#editBox"); eb.hidden = !eb.hidden; $("#eName").value = /^Invitado VIP/.test(t.name) ? "" : t.name; $("#ePhone").value = t.phone || ""; if (!eb.hidden) $("#eName").focus(); }
+  if (b.dataset.a === "edit") { const eb = $("#editBox"); eb.hidden = !eb.hidden; $("#eName").value = /^Invitado reservado/.test(t.name) ? "" : t.name; $("#ePhone").value = t.phone || ""; if (!eb.hidden) $("#eName").focus(); }
   if (b.dataset.a === "saveEdit") { const n = $("#eName").value.trim(), ph = $("#ePhone").value.trim(); if (!n) return toast("Escribe el nombre");
     try { await store.update(detSeat, { name: n, phone: ph }, { name: n, action: "Datos editados", detail: `Antes: ${t.name} · ${t.phone || "sin celular"} → Ahora: ${n} · ${ph || "sin celular"}` }); T[detSeat] = { ...T[detSeat], name: n, phone: ph }; fillDet(true); toast("Datos guardados. Ya puedes enviarle la boleta."); } catch (err) { toast("No se pudo guardar"); } }
 });

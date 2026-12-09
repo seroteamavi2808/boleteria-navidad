@@ -148,11 +148,11 @@ function showResult(seat, raw, justDone) {
     else if (!t.paid) { cls = "b-warn"; banner = `FALTA PAGO · COBRAR ${money(t.price)}`; acts = `<button class="btn ok big" data-a="payin">Cobrado · Registrar ingreso</button><button class="btn" data-a="next">Cancelar</button>`; }
     else { cls = "b-ok"; banner = "BOLETA VÁLIDA · PAGADA"; acts = `<button class="btn ok big" data-a="in">Registrar ingreso</button><button class="btn" data-a="next">Cancelar</button>`; }
     h = `<div class="banner ${cls}">${esc(banner)}</div>
-      ${t.vip ? '<div class="vipchip">★ VIP · CORTESÍA</div>' : ""}
+      ${t.vip ? '<div class="vipchip">★ RESERVADO</div>' : ""}
       <p class="name">${esc(t.name)}</p>
       <div class="secline" style="color:${(SECS[t.sec] || {}).color || "#ecc482"}"><span class="zdot" style="background:${(SECS[t.sec] || {}).color || "#ecc482"}"></span>${esc(t.secName || "")} · Nivel ${t.level || 1}</div>
       <div class="seatbig">Fila ${esc(t.row)} · Silla ${t.num}</div>
-      <p class="meta">Código ${esc(t.code)} · ${esc(t.pay)}</p>
+      <p class="meta">Código ${esc(t.code)} · ${esc(t.vip ? "Reservado" : t.pay)}</p>
       ${miniMap(t.seat, takenMap())}
       <p class="meta" style="margin:8px 0 0">Mejor acceso: <b style="color:#7fd6a5">${esc(doorName(t.seat))}</b></p>
       <div class="acts">${acts}</div>`;

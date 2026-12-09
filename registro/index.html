@@ -78,9 +78,20 @@ body{background:radial-gradient(1.5px 1.5px at 8% 12%,#fff9 50%,transparent 51%)
 .pay button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:#2a060980;cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);padding:4px}
 @media(max-width:420px){.pay button{font-size:12.5px}}
 .pay button.on{background:var(--gold);color:#2a0609;border-color:var(--gold)}
-.payinfo{margin-top:10px;padding:12px;border-radius:14px;background:#2a0609a0;border:1px solid #ecc48233;font-size:14px}
+.payinfo{margin-top:12px;padding:16px;border-radius:16px;background:#2a0609c0;border:1px solid #ecc48255;font-size:16px;line-height:1.5}
+.payinfo .ptitle{margin:0 0 8px;font:700 19px Cinzel,serif;color:var(--gold)}
+.payinfo .steps{margin:0;padding-left:22px;display:grid;gap:10px}
+.payinfo .steps li::marker{color:var(--gold);font-weight:700}
+.payinfo .acct{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:#ffffff0d;border:1px solid #ecc48233}
+.payinfo .lbl{display:block;font-size:13px;color:var(--mute)}
+.proof{margin-top:14px;padding:14px;border-radius:14px;background:#123a26;border:1px solid #2f8a5a;text-align:center}
+.proof .ph{margin:0;font-weight:700;font-size:17px;color:#fff}
+.proof .pn{margin:2px 0 10px;font:700 24px Montserrat;color:#9ff0c0;letter-spacing:.02em}
+.wa-btn{width:100%;min-height:54px;background:#25d366;border-color:#25d366;color:#08311b;font-size:17px}
+.payinfo .wa-btn img{flex:none;display:inline-block;width:30px;height:30px;max-width:none;margin:0;background:none;border-radius:50%}
+.proof .note{margin:8px 0 0;color:#cfe9d9}
 .payinfo img{display:block;width:180px;max-width:70%;margin:6px auto 8px;border-radius:12px;background:#fff}
-.payinfo .big{font:700 22px Montserrat;color:var(--gold);letter-spacing:.03em}
+.payinfo .big{display:block;font:700 24px Montserrat;color:var(--gold);letter-spacing:.03em}
 .payinfo .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
 .go{margin-top:14px}
@@ -242,21 +253,52 @@ $("#selBox").addEventListener("click", (e) => { const b = e.target.closest("[dat
 $("#mbarBtn").onclick = () => $("#panel").scrollIntoView({ behavior: "smooth" });
 
 document.querySelectorAll("#pay button").forEach((b) => b.onclick = () => { pay = b.dataset.p; document.querySelectorAll("#pay button").forEach((x) => x.classList.toggle("on", x === b)); renderPay(); $("#err").textContent = ""; });
+function waProofLink() {
+  const name = $("#fName").value.trim(), t = money(total());
+  const seats = sel.map((id) => { const o = SEAT[id]; return `${o.secName} F${o.row} S${o.num}`; }).join(", ");
+  const msg = `Hola, adjunto el comprobante de pago de mis boletas para Una Hermosa Navidad.\n` +
+    (name ? `Nombre: ${name}\n` : "") + (seats ? `Sillas: ${seats}\n` : "") + `Valor: ${t} (${pay})`;
+  return `https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}`;
+}
 function renderPay() {
   const box = $("#payInfo"), t = money(total());
   $("#goBtn").textContent = "Reservar mis boletas";
   if (!pay) { box.hidden = true; return; }
   box.hidden = false;
-  if (pay === "Transferencia") box.innerHTML = `<div>Transfiere <b>${t}</b> a esta cuenta:</div>
-    <div class="row"><span><span class="note">Ahorros Bancolombia</span><br><span class="big">${esc(PAGO.bancolombiaCuenta)}</span></span><button type="button" class="btn sm" data-copy="${esc(PAGO.bancolombiaCuenta)}">Copiar</button></div>
-    <img src="${esc(PAGO.bancolombiaQR)}" alt="QR de la cuenta Bancolombia" onerror="this.remove()">
-    <div class="note" style="margin-top:6px">Después envía el comprobante al WhatsApp ${esc(PAGO.whatsappTexto)}.</div>`;
-  if (pay === "Nequi") box.innerHTML = `<div>Envía <b>${t}</b> por Nequi a este número:</div>
-    <div class="row"><span class="big">${esc(PAGO.nequi)}</span><button type="button" class="btn sm" data-copy="${esc(PAGO.nequi.replace(/\D/g, ""))}">Copiar</button></div>
-    <div class="note" style="margin-top:6px">Después envía el comprobante al WhatsApp ${esc(PAGO.whatsappTexto)}.</div>`;
-  if (pay === "Efectivo") box.innerHTML = `<div>Pagas <b>${t}</b> en efectivo en la entrada, el día de la obra, antes de ingresar.</div><div class="note" style="margin-top:6px">Llega con tiempo para pagar con calma.</div>`;
+  const proof = `<div class="proof">
+      <p class="ph">¡Envía el comprobante a este número!</p>
+      <p class="pn">${esc(PAGO.whatsappTexto)}</p>
+      <a class="btn wa-btn" id="waProof" href="${esc(waProofLink())}" target="_blank" rel="noopener"><img src="../assets/wa.png" alt="" width="30" height="30">Enviar comprobante</a>
+      <p class="note">Se abre el chat con tus datos escritos: solo adjunta la foto o captura del pago y envía.</p>
+    </div>`;
+  if (pay === "Transferencia") box.innerHTML = `
+    <p class="ptitle">Pago por transferencia</p>
+    <ol class="steps">
+      <li>Desde la app de tu banco, transfiere <b>${t}</b> a esta cuenta:
+        <div class="acct"><span><span class="lbl">Bancolombia · Cuenta de ahorros</span><span class="big">${esc(PAGO.bancolombiaCuenta)}</span></span><button type="button" class="btn sm" data-copy="${esc(PAGO.bancolombiaCuenta)}">Copiar</button></div>
+        <img src="${esc(PAGO.bancolombiaQR)}" alt="QR de la cuenta Bancolombia" onerror="this.remove()"></li>
+      <li>Toma una captura o foto del comprobante.</li>
+      <li>Toca <b>Reservar mis boletas</b> y envíanos el comprobante.</li>
+    </ol>${proof}`;
+  if (pay === "Nequi") box.innerHTML = `
+    <p class="ptitle">Pago por Nequi</p>
+    <ol class="steps">
+      <li>En tu app Nequi, envía <b>${t}</b> a este número:
+        <div class="acct"><span><span class="lbl">Nequi</span><span class="big">${esc(PAGO.nequi)}</span></span><button type="button" class="btn sm" data-copy="${esc(PAGO.nequi.replace(/\D/g, ""))}">Copiar</button></div></li>
+      <li>Toma una captura o foto del comprobante.</li>
+      <li>Toca <b>Reservar mis boletas</b> y envíanos el comprobante.</li>
+    </ol>${proof}`;
+  if (pay === "Efectivo") box.innerHTML = `
+    <p class="ptitle">Pago en efectivo</p>
+    <ol class="steps">
+      <li>Toca <b>Reservar mis boletas</b>: tus sillas quedan apartadas a tu nombre.</li>
+      <li>El día de la obra, llega con tiempo y paga <b>${t}</b> en efectivo en la entrada, antes de ingresar.</li>
+      <li>Presenta el QR de tu boleta para entrar.</li>
+    </ol>`;
   box.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Número copiado"); } catch (e) { toast("No se pudo copiar"); } });
 }
+// mantener el mensaje del botón al día con nombre y sillas
+["input", "change"].forEach((ev) => $("#fName").addEventListener(ev, () => { const a = $("#waProof"); if (a) a.href = waProofLink(); }));
 
 /* ---- compra ---- */
 $("#form").addEventListener("submit", async (e) => {

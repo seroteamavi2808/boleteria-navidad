@@ -14,7 +14,7 @@ export const WEB_FIELDS = ["seat", "sec", "secName", "color", "level", "cat", "r
 
 const money = (n) => "$" + Math.round(n || 0).toLocaleString("es-CO");
 function saleAudit(seat, t) {
-  return { seat, name: t.name, action: t.vip ? "Venta VIP (cortesía)" : "Venta", detail: `${t.pay} · ${money(t.price)} · ${t.paid ? "pagado" : "pago pendiente"}${t.phone ? " · " + t.phone : ""}` };
+  return { seat, name: t.name, action: t.vip ? "Silla reservada" : "Venta", detail: `${t.vip ? "Reservado" : t.pay} · ${money(t.price)} · ${t.paid ? "pagado" : "pago pendiente"}${t.phone ? " · " + t.phone : ""}` };
 }
 function webAudit(list) {
   const tot = list.reduce((a, t) => a + (t.price || 0), 0);
@@ -86,7 +86,7 @@ async function firebaseStaff() {
       return fs.onSnapshot(fs.query(fs.collection(db, "auditoria"), fs.orderBy("at", "desc"), fs.limit(2000)), (s) => { const a = []; s.forEach((d) => a.push({ id: d.id, ...d.data() })); cb(a); }, err);
     },
     async sellMany(list, onProgress) {
-      await fs.setDoc(A(), entry({ seat: `${list.length} sillas`, action: "Reserva VIP en bloque", name: "", detail: list.map((t) => t.seat).join(", ").slice(0, 280) }));
+      await fs.setDoc(A(), entry({ seat: `${list.length} sillas`, action: "Reserva en bloque", name: "", detail: list.map((t) => t.seat).join(", ").slice(0, 280) }));
       for (let i = 0; i < list.length; i += 200) {
         const b = fs.writeBatch(db);
         for (const t of list.slice(i, i + 200)) {
@@ -158,7 +158,7 @@ function demoStaff() {
     async update(seat, patch, audit) { const d = readD(); if (d.tickets[seat]) { d.tickets[seat] = { ...d.tickets[seat], ...patch }; log(d, { seat, ...(audit || { action: "Modificación", detail: JSON.stringify(patch) }) }); writeD(d); } },
     async remove(seat, audit) { const d = readD(); delete d.tickets[seat]; delete d.sillas[seat]; log(d, { seat, action: "Silla liberada (venta anulada)", ...(audit || {}) }); writeD(d); },
     onAudit(cb) { return onD((d) => cb(d.audit)); },
-    async sellMany(list, onProgress) { const d = readD(); log(d, { seat: `${list.length} sillas`, action: "Reserva VIP en bloque", detail: list.map((t) => t.seat).join(", ").slice(0, 280) }); for (const t of list) { d.tickets[t.seat] = { ...t, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[t.seat] = { status: "sold", by: "staff" }; } writeD(d); onProgress && onProgress(list.length); }
+    async sellMany(list, onProgress) { const d = readD(); log(d, { seat: `${list.length} sillas`, action: "Reserva en bloque", detail: list.map((t) => t.seat).join(", ").slice(0, 280) }); for (const t of list) { d.tickets[t.seat] = { ...t, status: "sold", source: "staff", createdBy: "demo" }; d.sillas[t.seat] = { status: "sold", by: "staff" }; } writeD(d); onProgress && onProgress(list.length); }
   };
 }
 function demoPublic() {
