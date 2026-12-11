@@ -112,7 +112,7 @@ async function firebasePublic() {
     },
     // Compra todas las sillas o ninguna. Si alguna se ocupó, lanza { taken: [...] }.
     async buy(list) {
-      return fs.runTransaction(db, async (tx) => {
+      await fs.runTransaction(db, async (tx) => {
         const snaps = [];
         for (const t of list) snaps.push(await tx.get(S(t.seat)));
         const taken = list.filter((t, i) => snaps[i].exists() && (snaps[i].data().status === "sold" || activeHold(snaps[i].data()))).map((t) => t.seat);
@@ -122,9 +122,11 @@ async function firebasePublic() {
           tx.set(K(t.seat), clean);
           tx.set(S(t.seat), { status: "sold", by: "web" });
         }
-        tx.set(A(), webAudit(list));
         return true;
       });
+      // La auditoría va aparte: si fallara, la venta igual queda guardada.
+      try { await fs.setDoc(A(), webAudit(list)); } catch (e) { console.warn("auditoría web no guardada", e); }
+      return true;
     }
   };
 }

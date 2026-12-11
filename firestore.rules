@@ -44,8 +44,7 @@ service cloud.firestore {
     match /tickets/{s} {
       allow read, update, delete: if permitido();
       allow create: if permitido() || (
-           !exists(ticketRef(s))
-        && request.resource.data.keys().hasOnly(['seat','sec','secName','color','level','cat','row','num','name','phone','email','pay','paid','price','code','createdAt','checkedIn','checkedAt','status','source'])
+           request.resource.data.keys().hasOnly(['seat','sec','secName','color','level','cat','row','num','name','phone','email','pay','paid','price','code','createdAt','checkedIn','checkedAt','status','source'])
         && request.resource.data.seat == s
         && request.resource.data.source == 'web'
         && request.resource.data.status == 'sold'

@@ -268,8 +268,7 @@ function renderPay() {
   const proof = `<div class="proof">
       <p class="ph">¡Envía el comprobante a este número!</p>
       <p class="pn">${esc(PAGO.whatsappTexto)}</p>
-      <a class="btn wa-btn" id="waProof" href="${esc(waProofLink())}" target="_blank" rel="noopener"><img src="../assets/wa.png" alt="" width="30" height="30">Enviar comprobante</a>
-      <p class="note">Se abre el chat con tus datos escritos: solo adjunta la foto o captura del pago y envía.</p>
+      <p class="note"><b>Primero toca “Reservar mis boletas”</b> (abajo). Enseguida te aparece el botón verde de WhatsApp para enviar el comprobante.</p>
     </div>`;
   if (pay === "Transferencia") box.innerHTML = `
     <p class="ptitle">Pago por transferencia</p>
@@ -278,7 +277,7 @@ function renderPay() {
         <div class="acct"><span><span class="lbl">Bancolombia · Cuenta de ahorros</span><span class="big">${esc(PAGO.bancolombiaCuenta)}</span></span><button type="button" class="btn sm" data-copy="${esc(PAGO.bancolombiaCuenta)}">Copiar</button></div>
         <img src="${esc(PAGO.bancolombiaQR)}" alt="QR de la cuenta Bancolombia" onerror="this.remove()"></li>
       <li>Toma una captura o foto del comprobante.</li>
-      <li>Toca <b>Reservar mis boletas</b> y envíanos el comprobante.</li>
+      <li>Toca <b>Reservar mis boletas</b> y luego envíanos el comprobante.</li>
     </ol>${proof}`;
   if (pay === "Nequi") box.innerHTML = `
     <p class="ptitle">Pago por Nequi</p>
@@ -286,7 +285,7 @@ function renderPay() {
       <li>En tu app Nequi, envía <b>${t}</b> a este número:
         <div class="acct"><span><span class="lbl">Nequi</span><span class="big">${esc(PAGO.nequi)}</span></span><button type="button" class="btn sm" data-copy="${esc(PAGO.nequi.replace(/\D/g, ""))}">Copiar</button></div></li>
       <li>Toma una captura o foto del comprobante.</li>
-      <li>Toca <b>Reservar mis boletas</b> y envíanos el comprobante.</li>
+      <li>Toca <b>Reservar mis boletas</b> y luego envíanos el comprobante.</li>
     </ol>${proof}`;
   if (pay === "Efectivo") box.innerHTML = `
     <p class="ptitle">Pago en efectivo</p>
@@ -298,7 +297,7 @@ function renderPay() {
   box.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast("Número copiado"); } catch (e) { toast("No se pudo copiar"); } });
 }
 // mantener el mensaje del botón al día con nombre y sillas
-["input", "change"].forEach((ev) => $("#fName").addEventListener(ev, () => { const a = $("#waProof"); if (a) a.href = waProofLink(); }));
+
 
 /* ---- compra ---- */
 $("#form").addEventListener("submit", async (e) => {
@@ -320,7 +319,13 @@ $("#form").addEventListener("submit", async (e) => {
     sel = []; renderMap(); renderSel(); showOk(list, pdf);
   } catch (x) {
     if (x && x.taken) { sel = sel.filter((id) => !x.taken.includes(id)); renderMap(); renderSel(); err.textContent = `Lo sentimos: ${x.taken.map((id) => seatLabel(SEAT[id])).join(", ")} se acaba de ocupar. Escoge otra silla.`; }
-    else err.textContent = "No se pudo completar la reserva. Revisa tu conexión e intenta de nuevo.";
+    else {
+      console.error("reserva falló", x);
+      const code = (x && (x.code || x.name)) || "error";
+      const msg = `Hola, quiero reservar boletas para Una Hermosa Navidad y la página no me dejó (${code}).\nNombre: ${name}\nCelular: ${phone}\nSillas: ${list.map((t) => `${t.secName} F${t.row} S${t.num}`).join(", ")}\nPago: ${pay}`;
+      err.innerHTML = `No se pudo completar la reserva (${esc(code)}). Intenta de nuevo, o resérvalas por WhatsApp:
+        <a class="btn wa-btn" style="margin-top:8px" href="https://wa.me/${PAGO.atencion}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><img src="../assets/wa.png" alt="" width="30" height="30">Reservar por WhatsApp</a>`;
+    }
   } finally { busy = false; btn.disabled = false; btn.textContent = label; }
 });
 async function makePdf(list) {
@@ -344,10 +349,18 @@ async function shareWa(pdf, list) {
   }
   download(pdf, list);
   const ph = list[0].phone.replace(/\D/g, ""), num = ph.length === 10 && ph[0] === "3" ? "57" + ph : ph;
-  window.open(`https://wa.me/${num}?text=${encodeURIComponent(text + " (adjunta aquí el PDF que se acaba de descargar)")}`, "_blank");
-  toast("Se descargó el PDF y se abrió tu chat: adjúntalo ahí.", 6000);
+  const href = `https://wa.me/${num}?text=${encodeURIComponent(text + " (adjunta aquí el PDF que se acaba de descargar)")}`;
+  const w = window.open(href, "_blank");
+  if (!w) { const b = $("#okWa"); if (b) b.outerHTML = `<a class="btn pri big" href="${esc(href)}" target="_blank" rel="noopener"><img src="../assets/wa.png" alt="" width="26" height="26" style="border-radius:50%">Abrir mi WhatsApp</a>`; }
+  toast("Se descargó el PDF. Adjúntalo en tu chat de WhatsApp.", 6000);
 }
 // Después de reservar: 1) confirmación → 2) ver boletas (descargar / WhatsApp) → 3) agradecimiento.
+function proofMsg(list) {
+  const t = list.reduce((a, x) => a + x.price, 0);
+  const msg = `Hola, soy ${list[0].name}. Reservé ${list.length} boleta${list.length > 1 ? "s" : ""} para Una Hermosa Navidad:\n` +
+    list.map((x) => `• ${x.secName} F${x.row} S${x.num} (código ${x.code})`).join("\n") + `\nValor: ${money(t)} (${list[0].pay}). Adjunto el comprobante.`;
+  return `https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}`;
+}
 function showOk(list, pdf) {
   const t = list.reduce((a, x) => a + x.price, 0), p = list[0].pay, first = esc(list[0].name.split(" ")[0]);
   const n = list.length, plural = n > 1 ? "s" : "";
@@ -359,7 +372,13 @@ function showOk(list, pdf) {
       <div class="codes">${list.map((x) => `<div><span><i class="zd" style="background:${x.color}"></i>${esc(x.secName)} · Fila ${esc(x.row)} · Silla ${x.num}</span><b>${money(x.price)}</b></div>`).join("")}</div>
       <div class="total" style="margin:6px 0 4px"><span>Total</span><b>${money(t)}</b></div>
       <p class="note">Medio de pago: ${esc(p)}.</p>
-      <button class="btn pri big" id="okNext">Continuar</button>`;
+      ${p === "Efectivo" ? "" : `<div class="proof">
+        <p class="ph">¡Envía el comprobante a este número!</p>
+        <p class="pn">${esc(PAGO.whatsappTexto)}</p>
+        <a class="btn wa-btn" href="${esc(proofMsg(list))}" target="_blank" rel="noopener"><img src="../assets/wa.png" alt="" width="30" height="30">Enviar comprobante</a>
+        <p class="note">Se abre el chat con tus datos escritos: adjunta la foto del pago y envía. Luego vuelve aquí para ver tus boletas.</p>
+      </div>`}
+      <button class="btn pri big" id="okNext">Continuar a mis boletas</button>`;
     $("#okNext").onclick = step2;
   };
   const step2 = () => {
@@ -395,7 +414,7 @@ function showOk(list, pdf) {
       <div class="remind">${p === "Efectivo"
         ? `Recuerda pagar <b>${money(t)}</b> en efectivo en la entrada, antes de ingresar.`
         : `Para confirmar tu pago de <b>${money(t)}</b> por ${esc(p)}, envía el comprobante a la boletería.`}</div>
-      ${p === "Efectivo" ? "" : `<a class="btn pri big" href="https://wa.me/${PAGO.whatsapp}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>`}
+      ${p === "Efectivo" ? "" : `<a class="btn pri big" href="${esc(proofMsg(list))}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>`}
       <button class="btn ${p === "Efectivo" ? "pri big" : ""}" id="okBack" style="margin-top:8px">Volver a ver mis boletas</button>
       <button class="btn" id="okNew" style="margin-top:8px">Reservar más boletas</button>
     </div>`;
