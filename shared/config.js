@@ -18,12 +18,12 @@ export const FIREBASE = {
 // 2) Datos de la obra
 export const EVENTO = {
   titulo: "Una Hermosa Navidad",
-  fecha: "Martes 15 de diciembre",
-  hora: "7:00 p.m.",
+  fecha: "Martes 22 de diciembre",
+  hora: "4:00 p.m.",
   lugar: "Teatro Colegio Bethlemitas",
   direccion: "Diagonal 75D #33B-58, Laureles, Medellín",
   indicativo: "57", // Colombia
-  inicio: "2026-12-15T19:00:00-05:00"  // para el cronómetro
+  inicio: "2026-12-22T16:00:00-05:00"  // para el cronómetro
 };
 
 // 3) Precios por nivel: Platea = Nivel 1, Balcón = Nivel 2.
